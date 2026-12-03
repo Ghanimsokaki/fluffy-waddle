@@ -13,7 +13,7 @@ An AI chat app with Supabase accounts, one user-supplied AI key, optional OpenRo
    | `SUPABASE_URL` | Your Supabase project URL |
    | `SUPABASE_ANON_KEY` | Your Supabase **publishable/anon** API key |
 
-   These two values are public browser configuration. **Never use the service-role or secret key** as the anon key. Set them for the relevant Production, Preview and Development environments and redeploy after changes. This app does not use or need a Supabase service-role key.
+   These two values are public browser configuration. **Never use the service-role or secret key** as the anon key. Set them for the relevant Production, Preview and Development environments and redeploy after changes. The hosted free option requires a separate server-only service-role key as described below; never put it in SUPABASE_ANON_KEY or the browser.
 4. Open Gemby AIs, select **Account**, create an account, and confirm the email if your project requires it. Sign in and add your AI key in Settings. The app needs Supabase configuration and the SQL schema before login and sync can work.
 
 Chats, selected provider/model, skills and non-secret chat preferences are stored in Supabase under the signed-in account. AI keys, Simular keys, and custom connector configurations/headers are **not** synced; they stay unencrypted in browser localStorage, namespaced by account. Supabase session tokens also live in the browser. Anyone with access to the browser profile or running scripts on the site may access local secrets. Use HTTPS, a trusted device and browser, and clear site data on shared devices. Don't put secrets in chats or skills, since those can be synced and sent to your AI provider. Old `fw.*` browser data is left untouched and is not automatically imported. After signing in, use **Account → Import old browser chats** to upload previous chats into that account; old keys and connectors are never imported.
@@ -114,3 +114,21 @@ Run `npm test` and `npm run build`. The automated tests mock provider and Supaba
 ### Model specifications
 
 The model picker shows catalog-reported context and maximum output tokens, parameter count, input modalities, and tool-calling or reasoning controls when the selected provider supplies those fields. Search also matches displayed specifications. Missing data is shown as unavailable rather than guessed from model names. Tool calling does not by itself make a model an agent, and listed model capabilities do not guarantee that Gemby supports them: Puter and Moduck, for example, do not support MCP tools in this integration, and Gemby currently sends text rather than image inputs. Actual limits and availability can vary by provider.
+
+
+## Gemby Free (Hosted) and VIP
+
+This optional provider gives confirmed Gemby accounts access to currently listed OpenRouter `:free` text models using a server-side key. Free accounts get 10 hosted requests per rolling 24-hour window; VIP accounts bypass this app quota. Other providers are not subject to this hosted quota, though upstream provider rate limits, quotas and charges still apply. A hosted request is counted before it is forwarded, so provider failures and cancellations can consume a message. OpenRouter may change or remove free models and impose its own limits. Hosted chat in this integration is text-only and does not support MCP tools, connector proposals or web search.
+
+1. Back up your Supabase project and run the **entire** [`setup.sql`](setup.sql) in Supabase SQL Editor in addition to the existing `supabase/schema.sql`. It creates or extends `public.profiles` (separate from the existing `gemby_profiles` chat-sync table), protects plan fields from browser edits, and adds a service-role-only, row-locked quota function. If `public.profiles` already exists, review its schema, policies, triggers and other applications first: it must have a unique UUID `id` referencing `auth.users`, and any extra required columns must have defaults. The protection trigger prevents client-side deletion and plan changes and could affect existing profile workflows. Test on a staging project first.
+2. In Vercel add `OPENROUTER_SERVER_KEY` (an OpenRouter server API key) and `SUPABASE_SERVICE_ROLE_KEY` (the Supabase **legacy service_role JWT**), alongside `SUPABASE_URL` and the public `SUPABASE_ANON_KEY`. **The service-role key bypasses RLS: keep it server-only, never share it in chat or place it in public configuration, the browser, source code or Git.** Limit key access and rotate a leaked key. Redeploy after changes.
+3. Replace the placeholder Trakteer and Ko-fi links in the VIP modal with your real payment pages before accepting payments. No payment verification or automatic activation is implemented. After independently verifying payment and account email, activate VIP in Supabase SQL Editor, replacing the email:
+
+   ```sql
+   select public.gemby_hosted_usage(id, false) from auth.users where email = 'customer@example.com';
+   update public.profiles set is_vip = true where id = (select id from auth.users where email = 'customer@example.com');
+   ```
+
+   Set `is_vip = false` to remove access. Keep access to the SQL Editor and service key restricted to trusted administrators.
+
+The server verifies each Supabase session, checks the current free model catalog, rejects paid models and strips client-supplied tools, routing and plugins before calling OpenRouter. This does not prevent multiple confirmed account sign-ups or upstream pricing changes; configure provider budgets, sign-up restrictions, and infrastructure-level rate limiting and monitor usage. SQL behavior, payment pages and real provider access have not been tested on your Supabase/Vercel projects.

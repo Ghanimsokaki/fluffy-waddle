@@ -229,7 +229,7 @@ function setupAccounts(profileLoader) {
     select(){return {eq(_field,id){return {maybeSingle:()=>profileLoader(id)}}}},
     upsert(snapshot){writes.push(snapshot);return Promise.resolve({error:null})}
   }}};
-  const ctx={$,FALLBACK:{openrouter:[],nvidia:[]},store:{get:(k,d)=>values.has(k)?values.get(k):d,set:(k,v)=>values.set(k,structuredClone(v))},fetch:()=>new Promise(()=>{}),window:{},structuredClone,crypto:require('node:crypto').webcrypto,renderAll(){},loadModels(){},loadPuter:()=>Promise.resolve(),finishPuterLogin(){},githubCallback:false,toast(){},setTimeout,console};
+  const ctx={$,FALLBACK:{openrouter:[],nvidia:[]},store:{get:(k,d)=>values.has(k)?values.get(k):d,set:(k,v)=>values.set(k,structuredClone(v))},fetch:()=>new Promise(()=>{}),window:{},structuredClone,crypto:require('node:crypto').webcrypto,renderAll(){},loadModels(){},refreshHostedPlan:async()=>{},loadPuter:()=>Promise.resolve(),finishPuterLogin(){},githubCallback:false,toast(){},setTimeout,console};
   vm.createContext(ctx);vm.runInContext(source,ctx);ctx.mock=mock;vm.runInContext('accountClient=mock',ctx);
   return {ctx,values,writes,elements};
 }

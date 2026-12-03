@@ -10,7 +10,7 @@ async function makePage(configured=true,codecraft=false,extras=false,puterMock=n
   const window=new Window({url:pageUrl});
   window.document.write(html.replace(/<script src="\/auth.js"><\/script>/,'').replace(/<script>[\s\S]*?<\/script>/,''));
   window.document.getElementById('auth-puter').checked=autoPuter;
-  const writes=[];let callback,writeFailures=0,readFailures=0,loginFailures=0,oauthFailure=null,session=initialSession,codecraftHeaders=[],oauthCalls=[],catalog={data:[]};
+  const writes=[];let callback,writeFailures=0,readFailures=0,loginFailures=0,oauthFailure=null,session=initialSession,codecraftHeaders=[],oauthCalls=[],catalog={data:[]},hostedPlan={is_vip:false,daily_messages:0,allowed:true},hostedLimit=false;
   const client={
     auth:{onAuthStateChange(fn){callback=fn;fn('INITIAL_SESSION',session)},async signInWithOAuth(options){oauthCalls.push(options);return {data:{url:'https://provider.example'},error:oauthFailure}},async signInWithPassword({email}){if(loginFailures>0){loginFailures--;return {data:{},error:{message:'Invalid login credentials'}}}session={access_token:'supabase-session',user:{id:email,email}};callback('SIGNED_IN',session);return {data:{user:session.user,session},error:null}},async getSession(){return {data:{session},error:null}},async signOut(){session=null;callback('SIGNED_OUT',null);return {error:null}}},
     from(){return {select(){return {eq(){return {async maybeSingle(){if(readFailures>0){readFailures--;return {data:null,error:{message:'Database unavailable'}}}return {data:{chats:[],settings:{}},error:null}}}}}},async upsert(data){writes.push(data);if(writeFailures>0){writeFailures--;return {error:{message:'Network unavailable'}}}return {error:null}}}}
@@ -18,6 +18,7 @@ async function makePage(configured=true,codecraft=false,extras=false,puterMock=n
   window.structuredClone=structuredClone;window.TextDecoder=TextDecoder;window.TextEncoder=TextEncoder;
   window.createGembyClient=()=>client;if(puterMock)window.puter=puterMock;
   window.fetch=async (url,options={})=>{
+    if(url==='/api/chat')return options.method==='POST'?(hostedLimit?new Response(JSON.stringify({error:{message:'Limit reached',code:'hosted_limit'}}),{status:429}):new Response('data: '+JSON.stringify({choices:[{delta:{content:'Hello from hosted'}}]})+'\n\ndata: [DONE]\n\n',{status:200})):new Response(JSON.stringify(hostedPlan),{status:200});
     if(url==='/api/config')return new Response(JSON.stringify(configured?{supabaseUrl:'https://example.supabase.co',supabaseAnonKey:'public-key',codecraftConfigured:codecraft,moduckConfigured:extras,bytezConfigured:extras}:{}),{status:200});
     if(url==='/api/codecraft/models'){codecraftHeaders.push(options.headers);return new Response(JSON.stringify({data:[{id:'test-sonnet',type:'chat',capabilities:['tools','streaming']}]}),{status:200,headers:{'content-type':'application/json'}})}
     if(url==='/api/codecraft/chat/completions'){codecraftHeaders.push(options.headers);return new Response('data: '+JSON.stringify({choices:[{delta:{content:'Hello from CodeCraft'}}]})+'\n\ndata: [DONE]\n\n',{status:200,headers:{'content-type':'text/event-stream'}})}
@@ -27,7 +28,7 @@ async function makePage(configured=true,codecraft=false,extras=false,puterMock=n
     throw new Error('Unexpected network request '+url);
   };
   window.eval(script);await pause();
-  return {window,writes,codecraftHeaders,oauthCalls,setCatalog:data=>{catalog=data},failOAuth:message=>{oauthFailure={message}},emit:(event,session)=>callback(event,session),failWrites:n=>{writeFailures=n},failReads:n=>{readFailures=n},failLogins:n=>{loginFailures=n}};
+  return {window,writes,codecraftHeaders,oauthCalls,setCatalog:data=>{catalog=data},setHostedPlan:data=>{hostedPlan=data},setHostedLimit:value=>{hostedLimit=value},failOAuth:message=>{oauthFailure={message}},emit:(event,session)=>callback(event,session),failWrites:n=>{writeFailures=n},failReads:n=>{readFailures=n},failLogins:n=>{loginFailures=n}};
 }
 
 test('page sign-in, single-key settings and sign-out isolate visible account state',async()=>{
@@ -298,5 +299,20 @@ test('model picker shows and searches provider-reported specs without inventing 
     d.getElementById('msearch').value='';d.querySelector('[data-p="codecraft"]').click();await pause();assert.match(list.textContent,/Tool calling/);
     d.querySelector('[data-p="puter"]').click();await pause();assert.match(list.textContent,/200K context tokens/);assert.match(list.textContent,/64K max output tokens/);assert.match(list.textContent,/Specs unavailable/);assert.match(list.textContent,/<unsafe>/);assert.equal(list.querySelector('unsafe'),null);
     assert.match(d.querySelector('.model-note').textContent,/does not make a model an agent/);
+  }finally{await window.happyDOM.abort();}
+});
+
+
+test('hosted plan badge, no-key chat and upgrade modal follow server plan',async()=>{
+  const {window,setCatalog,setHostedPlan,setHostedLimit}=await makePage();const d=window.document;
+  try{
+    d.getElementById('auth-email').value='alice@example.com';d.getElementById('auth-password').value='password';d.getElementById('auth-login').click();await pause();
+    assert.match(d.getElementById('plan-status').textContent,/10\/10 messages left/);
+    d.getElementById('upgrade-vip').click();assert.equal(d.getElementById('vip-dlg').open,true);assert.equal(d.querySelector('#vip-dlg a').getAttribute('href'),'https://trakteer.id/yourname');d.getElementById('vip-close').click();
+    setCatalog({data:[{id:'vendor/free:free',pricing:{prompt:'0',completion:'0'}}]});await window.eval('loadModels()');
+    d.querySelector('[data-p="hosted"]').click();d.getElementById('settings').click();assert.equal(d.getElementById('ai-key').disabled,true);d.getElementById('s-cancel').click();
+    setHostedPlan({is_vip:false,daily_messages:1,allowed:true});d.getElementById('input').value='Hi';d.getElementById('form').requestSubmit();await pause();assert.match(d.getElementById('wrap').textContent,/Hello from hosted/);assert.match(d.getElementById('plan-status').textContent,/9\/10/);
+    setHostedPlan({is_vip:false,daily_messages:10,allowed:false});setHostedLimit(true);d.getElementById('input').value='Again';d.getElementById('form').requestSubmit();await pause();assert.equal(d.getElementById('vip-dlg').open,true);assert.match(d.getElementById('plan-status').textContent,/0\/10/);
+    d.getElementById('vip-close').click();setHostedPlan({is_vip:true,daily_messages:10,allowed:true});await window.eval('refreshHostedPlan()');assert.match(d.getElementById('plan-status').textContent,/VIP Unlimited/);
   }finally{await window.happyDOM.abort();}
 });

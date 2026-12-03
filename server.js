@@ -93,6 +93,7 @@ function handler(req, res) {
   try { url = new URL(req.url, 'http://localhost'); } catch { res.writeHead(400); return res.end('Bad request'); }
   if (url.pathname.startsWith('/api/')) {
     if (!sameOrigin(req)) { res.writeHead(403); return res.end('Origin not allowed'); }
+    if (url.pathname === '/api/chat' && ['GET','POST'].includes(req.method)) return require('./hosted').hosted(req,res);
     if (url.pathname === '/api/config' && req.method === 'GET') {
       res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' });
       return res.end(JSON.stringify({ supabaseUrl: process.env.SUPABASE_URL?.trim() || '', supabaseAnonKey: publicSupabaseKey(process.env.SUPABASE_ANON_KEY), codecraftConfigured: !!process.env.CODECRAFT_API_KEY?.trim(), moduckConfigured: !!process.env.MODUCK_API_KEY?.trim() && !!process.env.MODUCK_API_BASE_URL?.trim(), bytezConfigured: !!process.env.BYTEZ_API_KEY?.trim() }));
