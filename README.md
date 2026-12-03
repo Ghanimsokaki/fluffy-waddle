@@ -13,12 +13,24 @@ An AI chat app with Supabase accounts, one user-supplied AI key, optional OpenRo
    | `SUPABASE_URL` | Your Supabase project URL |
    | `SUPABASE_ANON_KEY` | Your Supabase **publishable/anon** API key |
 
-   These two values are public browser configuration. **Never use the service-role or secret key** as the anon key. Set them for the relevant Production, Preview and Development environments and redeploy after changes. This app does not use or need a Supabase service-role key.
+   These two values are public browser configuration. **Never use the service-role or secret key** as the anon key. Set them for the relevant Production, Preview and Development environments and redeploy after changes. The hosted free option requires a separate server-only service-role key as described below; never put it in SUPABASE_ANON_KEY or the browser.
 4. Open Gemby AIs, select **Account**, create an account, and confirm the email if your project requires it. Sign in and add your AI key in Settings. The app needs Supabase configuration and the SQL schema before login and sync can work.
 
 Chats, selected provider/model, skills and non-secret chat preferences are stored in Supabase under the signed-in account. AI keys, Simular keys, and custom connector configurations/headers are **not** synced; they stay unencrypted in browser localStorage, namespaced by account. Supabase session tokens also live in the browser. Anyone with access to the browser profile or running scripts on the site may access local secrets. Use HTTPS, a trusted device and browser, and clear site data on shared devices. Don't put secrets in chats or skills, since those can be synced and sent to your AI provider. Old `fw.*` browser data is left untouched and is not automatically imported. After signing in, use **Account → Import old browser chats** to upload previous chats into that account; old keys and connectors are never imported.
 
 Sync currently saves the account's chat collection as one row; simultaneous edits from different devices are last-write-wins. Use **Retry sync** if a save fails, and check the sync status before leaving or changing devices.
+
+## GitHub sign-in (optional)
+
+GitHub OAuth is separate from Puter and from the GitHub access used to manage this repository. To enable **Continue with GitHub**:
+
+1. In Supabase, open **Authentication → Sign In / Providers → GitHub** and copy the provider's **Callback URL**. It normally looks like `https://<project-ref>.supabase.co/auth/v1/callback`; use the exact URL shown for your project.
+2. Open [GitHub OAuth Apps](https://github.com/settings/developers) and create an OAuth App. Set its Homepage URL to your deployed Gemby website and its **Authorization callback URL** to the Supabase callback from step 1. Register it and generate a client secret.
+3. In Supabase's GitHub provider settings, enable GitHub and enter the GitHub **Client ID** and **Client Secret**, then save. The secret belongs in Supabase, not Vercel, the browser, this repository, or chat.
+4. In Supabase **Authentication → URL Configuration**, set Site URL to your production Gemby URL and add the exact Gemby redirect used by the app to Redirect URLs: your site's origin and path followed by `?github_callback=1` (for a root deployment, for example `https://your-site.example/?github_callback=1`). Also allow the site URL used by email confirmations and password resets. Configure separately for any trusted preview/local origins you use. Never use a broad wildcard for untrusted origins.
+5. Deploy the app, open **Account → Continue with GitHub**, and authorize it. GitHub returns to Supabase's callback; Supabase then returns to Gemby. GitHub sign-in and Puter sign-in are separate: after returning from GitHub, connect Puter in Settings if desired.
+
+Supabase manages identities and may automatically link GitHub and email identities that share an eligible verified email. Different emails can result in separate accounts with separate chats. This app does not manually merge accounts; check the Supabase user identities before assuming existing data will appear. GitHub OAuth and account linking have automated mocked tests, but live GitHub/Supabase configuration must be tested in your own project.
 
 ## Run locally
 
@@ -39,6 +51,14 @@ Choose OpenRouter or NVIDIA in the chat header, then add the corresponding API k
 OpenRouter web search is optional in Settings and may incur charges even for free models. It requires an OpenRouter model/provider that supports the search tool. This OpenRouter search option is not supported with NVIDIA, CodeCraft, Moduck, or Bytez.
 
 Existing `CODECRAFT_ALLOWED_EMAILS`, `MODUCK_ALLOWED_EMAILS`, and `BYTEZ_ALLOWED_EMAILS` environment variables are ignored and can be removed after deploying this version. They no longer restrict access.
+
+## Puter.js AI
+
+At Gemby email/password sign-in, **Also connect Puter** is checked by default. When the Puter SDK is ready, the sign-in click starts both independent sign-ins; complete the Puter popup if requested. Uncheck it to sign in to Gemby only. If Puter is still loading, the popup is blocked or cancelled, or you restored a Gemby session without a fresh sign-in, Gemby remains usable: choose **Puter** in the chat header, open **Settings**, and click **Connect Puter**. Allow popups if your browser blocks them. Gemby sign-in is still required, and after changing Gemby accounts you must connect Puter again (using the checkbox on a fresh sign-in or the Settings button). Puter sign-in is separate and may persist in the browser after a failed Gemby login or after signing out of Gemby; connecting an existing session will use that existing Puter account. Use a trusted device and sign out of Puter separately when appropriate.
+
+Puter does not need a Vercel API key. Its user-pays model, quotas, model availability, and possible charges are controlled by Puter. The picker uses Puter's live model list, so Sonnet or other models appear only when Puter lists them. Your chat history and enabled skill instructions are sent to Puter and its model providers. This integration supports text streaming only, not images, MCP tools, connector proposals, or OpenRouter web search; disable active connectors and OpenRouter web search before using it. Stop closes the local stream, but the bundled SDK cannot guarantee cancellation of an in-flight upstream request or its charges.
+
+The pinned official Puter.js SDK is bundled locally and loaded when the sign-in dialog is opened or the provider is selected. As with any browser SDK, its code runs in the app's browser context. Automated tests mock Puter; real sign-in, popups, model access, streaming and billing have not been verified with a live account.
 
 ## CodeCraft on Vercel
 
@@ -90,3 +110,25 @@ In **Settings → Skills**, enable built-in skills or edit their JSON. Skills ar
 ## Verification and limitations
 
 Run `npm test` and `npm run build`. The automated tests mock provider and Supabase calls; they do not prove your Supabase project, email delivery, RLS policies, model provider, MCP server, or Vercel deployment is correctly configured. Test sign-up, password reset, account isolation, sync, and connector access with your own configured project before production. Supabase Auth and email provider limits, Vercel function limits, and AI provider charges apply.
+
+### Model specifications
+
+The model picker shows catalog-reported context and maximum output tokens, parameter count, input modalities, and tool-calling or reasoning controls when the selected provider supplies those fields. Search also matches displayed specifications. Missing data is shown as unavailable rather than guessed from model names. Tool calling does not by itself make a model an agent, and listed model capabilities do not guarantee that Gemby supports them: Puter and Moduck, for example, do not support MCP tools in this integration, and Gemby currently sends text rather than image inputs. Actual limits and availability can vary by provider.
+
+
+## Gemby Free (Hosted) and VIP
+
+This optional provider gives confirmed Gemby accounts access to currently listed OpenRouter `:free` text models using a server-side key. Free accounts get 10 hosted requests per rolling 24-hour window; VIP accounts bypass this app quota. Other providers are not subject to this hosted quota, though upstream provider rate limits, quotas and charges still apply. A hosted request is counted before it is forwarded, so provider failures and cancellations can consume a message. OpenRouter may change or remove free models and impose its own limits. Hosted chat in this integration is text-only and does not support MCP tools, connector proposals or web search.
+
+1. Back up your Supabase project and run the **entire** [`setup.sql`](setup.sql) in Supabase SQL Editor in addition to the existing `supabase/schema.sql`. It creates or extends `public.profiles` (separate from the existing `gemby_profiles` chat-sync table), protects plan fields from browser edits, and adds a service-role-only, row-locked quota function. If `public.profiles` already exists, review its schema, policies, triggers and other applications first: it must have a unique UUID `id` referencing `auth.users`, and any extra required columns must have defaults. The protection trigger prevents client-side deletion and plan changes and could affect existing profile workflows. Test on a staging project first.
+2. In Vercel add `OPENROUTER_SERVER_KEY` (an OpenRouter server API key) and `SUPABASE_SERVICE_ROLE_KEY` (the Supabase **legacy service_role JWT**), alongside `SUPABASE_URL` and the public `SUPABASE_ANON_KEY`. **The service-role key bypasses RLS: keep it server-only, never share it in chat or place it in public configuration, the browser, source code or Git.** Limit key access and rotate a leaked key. Redeploy after changes.
+3. Replace the placeholder Trakteer and Ko-fi links in the VIP modal with your real payment pages before accepting payments. No payment verification or automatic activation is implemented. After independently verifying payment and account email, activate VIP in Supabase SQL Editor, replacing the email:
+
+   ```sql
+   select public.gemby_hosted_usage(id, false) from auth.users where email = 'customer@example.com';
+   update public.profiles set is_vip = true where id = (select id from auth.users where email = 'customer@example.com');
+   ```
+
+   Set `is_vip = false` to remove access. Keep access to the SQL Editor and service key restricted to trusted administrators.
+
+The server verifies each Supabase session, checks the current free model catalog, rejects paid models and strips client-supplied tools, routing and plugins before calling OpenRouter. This does not prevent multiple confirmed account sign-ups or upstream pricing changes; configure provider budgets, sign-up restrictions, and infrastructure-level rate limiting and monitor usage. SQL behavior, payment pages and real provider access have not been tested on your Supabase/Vercel projects.

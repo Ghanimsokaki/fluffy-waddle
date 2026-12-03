@@ -93,6 +93,7 @@ function handler(req, res) {
   try { url = new URL(req.url, 'http://localhost'); } catch { res.writeHead(400); return res.end('Bad request'); }
   if (url.pathname.startsWith('/api/')) {
     if (!sameOrigin(req)) { res.writeHead(403); return res.end('Origin not allowed'); }
+    if (url.pathname === '/api/chat' && ['GET','POST'].includes(req.method)) return require('./hosted').hosted(req,res);
     if (url.pathname === '/api/config' && req.method === 'GET') {
       res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' });
       return res.end(JSON.stringify({ supabaseUrl: process.env.SUPABASE_URL?.trim() || '', supabaseAnonKey: publicSupabaseKey(process.env.SUPABASE_ANON_KEY), codecraftConfigured: !!process.env.CODECRAFT_API_KEY?.trim(), moduckConfigured: !!process.env.MODUCK_API_KEY?.trim() && !!process.env.MODUCK_API_BASE_URL?.trim(), bytezConfigured: !!process.env.BYTEZ_API_KEY?.trim() }));
@@ -124,13 +125,13 @@ function handler(req, res) {
     res.writeHead(404); return res.end('Not found');
   }
   // Serve only public assets, never the repository or server source.
-  if (!['GET', 'HEAD'].includes(req.method) || !['/', '/index.html', '/icon.svg', '/auth.js', '/schema.sql'].includes(url.pathname)) {
+  if (!['GET', 'HEAD'].includes(req.method) || !['/', '/index.html', '/icon.svg', '/auth.js', '/puter.js', '/schema.sql', '/gemby-cosmos.jpg'].includes(url.pathname)) {
     res.writeHead(404); return res.end('Not found');
   }
-  const file = url.pathname === '/icon.svg' ? path.join(ROOT,'icon.svg') : url.pathname === '/auth.js' ? path.join(ROOT,'public','auth.js') : url.pathname === '/schema.sql' ? path.join(ROOT,'supabase','schema.sql') : path.join(ROOT,'index.html');
+  const file = url.pathname === '/icon.svg' ? path.join(ROOT,'icon.svg') : url.pathname === '/auth.js' ? path.join(ROOT,'public','auth.js') : url.pathname === '/puter.js' ? path.join(ROOT,'public','puter.js') : url.pathname === '/gemby-cosmos.jpg' ? path.join(ROOT,'assets','gemby-cosmos.jpg') : url.pathname === '/schema.sql' ? path.join(ROOT,'supabase','schema.sql') : path.join(ROOT,'index.html');
   fs.readFile(file, (err, data) => {
     if (err) { res.writeHead(500); return res.end('Could not load app'); }
-    res.writeHead(200, { 'content-type': url.pathname === '/icon.svg' ? 'image/svg+xml' : url.pathname === '/auth.js' ? 'text/javascript; charset=utf-8' : url.pathname === '/schema.sql' ? 'text/plain; charset=utf-8' : 'text/html; charset=utf-8', 'x-content-type-options': 'nosniff', 'referrer-policy': 'strict-origin-when-cross-origin' });
+    res.writeHead(200, { 'content-type': url.pathname === '/gemby-cosmos.jpg' ? 'image/jpeg' : url.pathname === '/icon.svg' ? 'image/svg+xml' : (url.pathname === '/auth.js' || url.pathname === '/puter.js') ? 'text/javascript; charset=utf-8' : url.pathname === '/schema.sql' ? 'text/plain; charset=utf-8' : 'text/html; charset=utf-8', 'x-content-type-options': 'nosniff', 'referrer-policy': 'strict-origin-when-cross-origin' });
     res.end(req.method === 'HEAD' ? undefined : data);
   });
 }
