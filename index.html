@@ -398,7 +398,7 @@ dialog h3{font-size:22px;letter-spacing:-.04em}dialog h4{margin-top:22px}
         <div class="card reveal left"><div class="ic">🛣️</div><h3>OpenRouter</h3><p>The free-tier model list loads live, so you always see what is currently available. Works directly from the browser.</p></div>
         <div class="card reveal right" style="--d:.1s"><div class="ic">🟩</div><h3>NVIDIA NIM</h3><p>Nemotron, Llama, Mistral and more from build.nvidia.com. Uses the small included proxy because NVIDIA blocks direct browser calls.</p></div>
         <div class="card reveal" style="--d:.2s"><div class="ic">✦</div><h3>CodeCraft</h3><p>Explore available models through a server-configured key. Available to signed-in accounts with confirmed email.</p></div>
-        <div class="card reveal" style="--d:.24s"><div class="ic">◈</div><h3>More ways to think</h3><p>Connect to Moduck, Bytez, or your own Puter account and discover more models.</p></div>
+        <div class="card reveal" style="--d:.24s"><div class="ic">◈</div><h3>More ways to think</h3><p>Connect to Bytez or your own Puter account and discover more models.</p></div>
       </div>
     </div>
   </section>
@@ -483,7 +483,6 @@ dialog h3{font-size:22px;letter-spacing:-.04em}dialog h4{margin-top:22px}
         <button data-p="openrouter">OpenRouter</button>
         <button data-p="nvidia">NVIDIA NIM</button>
         <button data-p="codecraft">CodeCraft</button>
-        <button data-p="moduck">Moduck</button>
         <button data-p="bytez">Bytez</button>
         <button data-p="puter">Puter</button>
       </div>
@@ -525,7 +524,7 @@ dialog h3{font-size:22px;letter-spacing:-.04em}dialog h4{margin-top:22px}
 <div id="toast"></div>
 <dialog id="dlg">
   <h3>Settings</h3>
-  <p>OpenRouter and NVIDIA use one browser-supplied AI key at a time. CodeCraft, Moduck and Bytez use server keys for confirmed accounts. Puter uses a separate Puter sign-in. Connector credentials stay in this browser, unencrypted.</p>
+  <p>OpenRouter and NVIDIA use one browser-supplied AI key at a time. CodeCraft and Bytez use server keys for confirmed accounts. Puter uses a separate Puter sign-in. Connector credentials stay in this browser, unencrypted.</p>
   <h4>AI provider key</h4>
   <label for="ai-key">API key for <span id="key-provider">OpenRouter</span></label><input id="ai-key" type="password" autocomplete="off" placeholder="Paste your provider API key">
   <p id="key-hint">Switching AI providers clears this key. Connectors may require their own separate credentials.</p>
@@ -620,7 +619,7 @@ const FALLBACK={
   hosted:['meta-llama/llama-3.3-70b-instruct:free','google/gemma-3-27b-it:free'],
   openrouter:['google/gemma-4-26b-a4b-it:free','nvidia/nemotron-3-ultra-550b-a55b:free','nvidia/nemotron-3.5-lightning:free'],
   nvidia:['nvidia/llama-3.1-nemotron-70b-instruct','nvidia/nemotron-3-super-120b-a12b','deepseek-ai/deepseek-v4.1-flash','mistralai/mistral-large-2-instruct'],
-  codecraft:[],moduck:[],bytez:[],puter:[]
+  codecraft:[],bytez:[],puter:[]
 };
 const NOT_CHAT=/embed|guard|safety|reward|parse|retriev|rerank|deplot|fuyu|vlm|topic-control|nemoguard|clip|paligemma/i;
 
@@ -631,11 +630,11 @@ const DEFAULT_SKILLS=[
 ];
 const DEFAULT_CFG=()=>({provider:'openrouter',model:{},aiKey:'',webSearch:false,allowProposals:true,boxEnabled:false,boxToken:'',mcpConfig:{mcpServers:{}},skills:structuredClone(DEFAULT_SKILLS)});
 let chats=[],cur=null,cfg=DEFAULT_CFG();
-let models={hosted:(FALLBACK.hosted||[]).slice(),openrouter:FALLBACK.openrouter.slice(),nvidia:FALLBACK.nvidia.slice(),codecraft:[],moduck:[],bytez:[],puter:[]};
-let modelMetadata={hosted:Object.create(null),openrouter:Object.create(null),nvidia:Object.create(null),codecraft:Object.create(null),moduck:Object.create(null),bytez:Object.create(null),puter:Object.create(null)};
+let models={hosted:(FALLBACK.hosted||[]).slice(),openrouter:FALLBACK.openrouter.slice(),nvidia:FALLBACK.nvidia.slice(),codecraft:[],bytez:[],puter:[]};
+let modelMetadata={hosted:Object.create(null),openrouter:Object.create(null),nvidia:Object.create(null),codecraft:Object.create(null),bytez:Object.create(null),puter:Object.create(null)};
 let codecraftConfigured=false,codecraftError='',codecraftCapabilities=Object.create(null);
-const extraShared={moduck:{configured:false,error:''},bytez:{configured:false,error:''}};
-const isShared=p=>['codecraft','moduck','bytez'].includes(p);
+const extraShared={bytez:{configured:false,error:''}};
+const isShared=p=>['codecraft','bytez'].includes(p);
 const usesBrowserKey=p=>p==='openrouter'||p==='nvidia';
 let puterError='',puterLoadPromise=null,puterAuthorizedGeneration=-1,puterLoginAttempt=0,pendingPuterLogin=null;
 let busy=false,ctrl=null,accountClient=null,currentUser=null,accountReady=false,accountGeneration=0,saveQueue=Promise.resolve(),recoveryMode=false,syncFailed=false,accountConfigError='';
@@ -663,7 +662,7 @@ const saveCfg=()=>persist();
 const serverConfigPromise=fetch('/api/config',{cache:'no-store'}).then(async r=>{
   if(!r.ok)throw new Error('Cannot load account configuration.');
   const c=await r.json();
-  codecraftConfigured=c.codecraftConfigured===true;for(const p of ['moduck','bytez']){extraShared[p].configured=c[p+'Configured']===true;}
+  codecraftConfigured=c.codecraftConfigured===true;for(const p of ['bytez']){extraShared[p].configured=c[p+'Configured']===true;}
   if(!c.supabaseUrl||!c.supabaseAnonKey)throw new Error('Supabase is not configured. Add SUPABASE_URL and SUPABASE_ANON_KEY and redeploy.');
   if(!window.createGembyClient)throw new Error('Account client is unavailable. Run npm install and npm run build.');
   accountClient=window.createGembyClient(c.supabaseUrl,c.supabaseAnonKey);
@@ -675,7 +674,7 @@ async function applySession(session,event){
   if(user&&currentUser?.id===user.id&&accountReady)return;
   const generation=++accountGeneration;
   window.GembyStudio?.close();$('studio').hidden=true;
-  ctrl?.abort();if($('dlg').open)$('dlg').close();for(const id of ['ai-key','box-token','mcp-token','mcp-json'])$(id).value='';currentUser=user;accountReady=false;models.codecraft=[];models.moduck=[];models.bytez=[];models.puter=[];for(const p of ['codecraft','moduck','bytez','puter'])modelMetadata[p]=Object.create(null);puterError='';for(const p of ['moduck','bytez'])extraShared[p].error='';codecraftCapabilities=Object.create(null);codecraftError='';syncFailed=false;$('sync-retry').hidden=true;$('auth-retry').hidden=true;$('sync-status').textContent=user?'Loading account…':'Sign in to sync';chats=[];cur=null;cfg=DEFAULT_CFG();
+  ctrl?.abort();if($('dlg').open)$('dlg').close();for(const id of ['ai-key','box-token','mcp-token','mcp-json'])$(id).value='';currentUser=user;accountReady=false;models.codecraft=[];models.bytez=[];models.puter=[];for(const p of ['codecraft','bytez','puter'])modelMetadata[p]=Object.create(null);puterError='';for(const p of ['bytez'])extraShared[p].error='';codecraftCapabilities=Object.create(null);codecraftError='';syncFailed=false;$('sync-retry').hidden=true;$('auth-retry').hidden=true;$('sync-status').textContent=user?'Loading account…':'Sign in to sync';chats=[];cur=null;cfg=DEFAULT_CFG();
   const email=typeof user?.email==='string'?user.email:'';
   $('account').textContent=user?'Account':'Sign in';$('account-email').textContent=email||'Sign in to Gemby';$('account-label').textContent=email?'SIGNED IN':'WELCOME';$('account-avatar').textContent=email?email[0].toUpperCase():'G';
   const isAdmin=email.toLowerCase()==='emir.erningpraja@gmail.com';
@@ -689,7 +688,7 @@ async function applySession(session,event){
   if(error){$('auth-message').textContent='Could not load your account: '+error.message+'. Check the database setup.';$('auth-retry').hidden=false;openAccount();return;}
   const settings=data?.settings&&typeof data.settings==='object'?data.settings:{};
   const local=store.get(privateKey(user.id),{});
-  const provider=['hosted','openrouter','nvidia','codecraft','moduck','bytez','puter'].includes(settings.provider)?settings.provider:'openrouter';
+  const provider=['hosted','openrouter','nvidia','codecraft','bytez','puter'].includes(settings.provider)?settings.provider:'openrouter';
   cfg=Object.assign(DEFAULT_CFG(),{provider,model:settings.model||{},webSearch:!!settings.webSearch,allowProposals:settings.allowProposals!==false,boxEnabled:!!settings.boxEnabled,skills:Array.isArray(settings.skills)?settings.skills:structuredClone(DEFAULT_SKILLS)}, {aiKey:local.provider===provider&&usesBrowserKey(provider)&&typeof local.aiKey==='string'?local.aiKey:'',boxToken:typeof local.boxToken==='string'?local.boxToken:'',mcpConfig:local.mcpConfig||{mcpServers:{}}});
   chats=Array.isArray(data?.chats)?data.chats:[];cur=chats[0]?.id||null;accountReady=true;$('sync-status').textContent='Synced';renderAll();loadModels();void refreshHostedPlan();
   $('auth-message').textContent=recoveryMode?'Enter a new password below, then select Set new password.':'Signed in as '+(user.email||'your account')+'.';
@@ -833,7 +832,7 @@ function updatePuterStatus(){
 }
 async function loadModels(){
   if(cfg.provider==='codecraft')void loadCodecraftModels();
-  else if(['moduck','bytez'].includes(cfg.provider))void loadExtraModels(cfg.provider);
+  else if(cfg.provider==='bytez')void loadExtraModels(cfg.provider);
   else if(cfg.provider==='puter')void loadPuterModels();
   try{
     const r=await fetch(OR_URL+'/models');const j=await r.json();
@@ -936,7 +935,7 @@ function renderAll(){renderList();renderChat();renderModels()}
 function endpoint(){
   if(cfg.provider==='hosted')return{url:'/api/chat',key:'',hasKey:true,sessionAuth:true,name:'Gemby Free',headers:{}};
   if(cfg.provider==='puter')return{name:'Puter',hasKey:true,headers:{}};
-  if(['moduck','bytez'].includes(cfg.provider)){const p=cfg.provider;return{url:'/api/'+p+'/chat/completions',key:'',hasKey:extraShared[p].configured,sessionAuth:true,name:p==='moduck'?'Moduck':'Bytez',headers:{}};}
+  if(cfg.provider==='bytez')return{url:'/api/bytez/chat/completions',key:'',hasKey:extraShared.bytez.configured,sessionAuth:true,name:'Bytez',headers:{}};
   if(cfg.provider==='codecraft')return{url:'/api/codecraft/chat/completions',key:'',hasKey:codecraftConfigured,sessionAuth:true,name:'CodeCraft',headers:{}};
   if(cfg.provider==='openrouter')return{url:OR_URL+'/chat/completions',key:cfg.aiKey,hasKey:!!cfg.aiKey,name:'OpenRouter',
     headers:{'HTTP-Referer':location.origin||'https://localhost','X-Title':'Gemby AIs'}};
@@ -1079,7 +1078,7 @@ async function stream(history,bub,expectedGeneration){
   const messages=history.map(m=>({role:m.role,content:m.content}));
   const skills=parseSkills(JSON.stringify(cfg.skills||[])).filter(s=>s.enabled);
   if(skills.length)messages.unshift({role:'system',content:'User-selected skills (instructions):\n\n'+skills.map(s=>s.name+':\n'+s.instructions).join('\n\n')});
-  if((cfg.provider==='moduck'||cfg.provider==='puter'||cfg.provider==='hosted')&&(cfg.boxEnabled||Object.values(cfg.mcpConfig?.mcpServers||{}).some(s=>!s.disabled)))throw new UserError(cfg.provider+' chat does not support connector tools in this app.','Disable connectors for this request.');
+  if((cfg.provider==='puter'||cfg.provider==='hosted')&&(cfg.boxEnabled||Object.values(cfg.mcpConfig?.mcpServers||{}).some(s=>!s.disabled)))throw new UserError(cfg.provider+' chat does not support connector tools in this app.','Disable connectors for this request.');
   if(cfg.provider==='puter')return streamPuter(messages,model,bub,ctrl.signal,checkAccount);
   const servers=[];
   if(cfg.boxEnabled){bub.textContent='Connecting to Simular box…';servers.push({name:'Simular box',connection:await connectBox(cfg.boxToken,ctrl.signal)});checkAccount();}
@@ -1092,21 +1091,19 @@ async function stream(history,bub,expectedGeneration){
     registered.push({alias,tool,server});if(registered.length>200)throw new UserError('Too many MCP tools across enabled servers. Disable some servers.');
   }
   const tools=registered.map(({alias,tool,server})=>({type:'function',function:{name:alias,description:'['+server.name+' / '+tool.name+'] '+(tool.description||''),parameters:tool.inputSchema||{type:'object',properties:{}}}}));
-  if(cfg.provider!=='moduck'&&cfg.provider!=='hosted'&&cfg.allowProposals!==false)tools.push({type:'function',function:{name:'gemby_propose_connector',description:'Propose a remote MCP connector for the user to approve. Only a name and HTTPS URL; no tokens, headers or credentials. New connectors remain disabled until the user enables them.',parameters:{type:'object',properties:{name:{type:'string',description:'A short name'},url:{type:'string',description:'Public HTTPS Streamable HTTP MCP endpoint without query parameters'}},required:['name','url'],additionalProperties:false}}});
+  if(cfg.provider!=='hosted'&&cfg.allowProposals!==false)tools.push({type:'function',function:{name:'gemby_propose_connector',description:'Propose a remote MCP connector for the user to approve. Only a name and HTTPS URL; no tokens, headers or credentials. New connectors remain disabled until the user enables them.',parameters:{type:'object',properties:{name:{type:'string',description:'A short name'},url:{type:'string',description:'Public HTTPS Streamable HTTP MCP endpoint without query parameters'}},required:['name','url'],additionalProperties:false}}});
   if(cfg.webSearch)tools.push({type:'openrouter:web_search'});
   if(cfg.provider==='codecraft'&&tools.length&&Array.isArray(codecraftCapabilities[model])&&!codecraftCapabilities[model].includes('tools'))throw new UserError('This CodeCraft model does not support tool calling.','Pick another model or disable connector tools and proposals in Settings.');
   let reason='',text='',citations=[];
   for(let round=0;round<6;round++){
     let r;
     try{
-      const body=cfg.provider==='moduck'?{model,stream:false,max_tokens:1024,messages}:{model,stream:true,max_tokens:2048,messages};if(tools.length)body.tools=tools;
-      if(cfg.provider==='moduck'&&(messages.length>10||new TextEncoder().encode(messages.map(m=>m.content||'').join('')).length>4096))throw new UserError('Moduck text chat supports at most 10 messages and 4096 UTF-8 bytes.','Start a new chat or shorten your message.');
+      const body={model,stream:true,max_tokens:2048,messages};if(tools.length)body.tools=tools;
       const credential=ep.sessionAuth?await codecraftSession():ep.key;checkAccount();
-      r=await fetch(ep.url,{method:'POST',signal:ctrl.signal,headers:{'Content-Type':'application/json',Accept:cfg.provider==='moduck'?'application/json':'text/event-stream',...(credential?{Authorization:'Bearer '+credential}:{}),...ep.headers},body:JSON.stringify(body)});
+      r=await fetch(ep.url,{method:'POST',signal:ctrl.signal,headers:{'Content-Type':'application/json',Accept:'text/event-stream',...(credential?{Authorization:'Bearer '+credential}:{}),...ep.headers},body:JSON.stringify(body)});
     }catch(e){if(e.name==='AbortError'||e instanceof UserError)throw e;throw new UserError(`Could not reach ${ep.name}.`,'Check your connection and proxy settings.');}
     if(cfg.provider==='hosted')void refreshHostedPlan();
     if(!r.ok){const body=await r.text();let code;try{code=JSON.parse(body).error?.code}catch{}if(cfg.provider==='hosted'&&r.status===429&&code==='hosted_limit'){if(!$('vip-dlg').open)$('vip-dlg').showModal();throw new UserError('Your hosted free messages are used for this 24-hour period.','Upgrade to VIP or use another provider.')}throw explain(r.status,body,ep.name);}
-    if(cfg.provider==='moduck'){const j=await r.json();checkAccount();const content=j.choices?.[0]?.message?.content;if(typeof content!=='string'||!content.trim())throw new UserError('Moduck returned an empty reply.');bub.innerHTML=md(content)+(j.choices?.[0]?.finish_reason==='length'?'<p>Response truncated by the model.</p>':'');return {content,reasoning:''};}
     const reader=r.body.getReader(),dec=new TextDecoder();let buf='',calls=[],lastPaint=0;
     text='';reason='';citations=[];
     const paint=force=>{const now=performance.now();if(!force&&now-lastPaint<60)return;lastPaint=now;const follow=nearBottom();bub.classList.toggle('caret',!force);bub.innerHTML=(reason?thinkHTML(reason):'')+(text?md(text):'<span class="dots"><i></i><i></i><i></i></span>');if(follow)toBottom()};
@@ -1336,7 +1333,7 @@ $('theme').onclick=()=>{
   root.dataset.theme=dark?'light':'dark';store.set('fw.theme',root.dataset.theme);
 };
 const th=store.get('fw.theme',null);if(th)document.documentElement.dataset.theme=th;
-$('settings').onclick=()=>{if(!requireAccount())return;$('ai-key').value=usesBrowserKey(cfg.provider)?cfg.aiKey:'';$('ai-key').disabled=!usesBrowserKey(cfg.provider);$('key-provider').textContent=cfg.provider==='openrouter'?'OpenRouter':cfg.provider==='nvidia'?'NVIDIA NIM':cfg.provider==='codecraft'?'CodeCraft':cfg.provider==='moduck'?'Moduck':cfg.provider==='bytez'?'Bytez':cfg.provider==='hosted'?'Gemby Free':'Puter';$('key-hint').textContent=cfg.provider==='hosted'?'Hosted free models use the server key; no key is entered here.':cfg.provider==='puter'?'Puter uses its own sign-in; no API key is entered here.':isShared(cfg.provider)?$('key-provider').textContent+' uses the Vercel server key for confirmed accounts; usage may incur charges. No key is entered here.':'Switching AI providers clears this key. Connectors may require their own separate credentials.';$('codecraft-status').hidden=!isShared(cfg.provider);const state=cfg.provider==='codecraft'?{configured:codecraftConfigured,error:codecraftError}:extraShared[cfg.provider];$('codecraft-status').textContent=state?'Vercel: key '+(state.configured?'configured':'missing')+'. Presence only; access and validity are not verified.'+(state.error?' '+state.error:''):'';$('puter-connect-wrap').hidden=cfg.provider!=='puter';if(cfg.provider==='puter')updatePuterStatus();$('web-search').checked=cfg.webSearch;$('allow-proposals').checked=cfg.allowProposals!==false;$('box-enabled').checked=cfg.boxEnabled;$('box-token').value=cfg.boxToken;$('box-status').textContent='';$('mcp-status').textContent='';$('settings-error').textContent='';$('mcp-name').value='';$('mcp-url').value='';$('mcp-token').value='';$('mcp-json').value=JSON.stringify(cfg.mcpConfig||{mcpServers:{}},null,2);renderMcpToggles();$('skills-json').value=JSON.stringify(cfg.skills||DEFAULT_SKILLS,null,2);renderSkillToggles();$('dlg').showModal()};
+$('settings').onclick=()=>{if(!requireAccount())return;$('ai-key').value=usesBrowserKey(cfg.provider)?cfg.aiKey:'';$('ai-key').disabled=!usesBrowserKey(cfg.provider);$('key-provider').textContent=cfg.provider==='openrouter'?'OpenRouter':cfg.provider==='nvidia'?'NVIDIA NIM':cfg.provider==='codecraft'?'CodeCraft':cfg.provider==='bytez'?'Bytez':cfg.provider==='hosted'?'Gemby Free':'Puter';$('key-hint').textContent=cfg.provider==='hosted'?'Hosted free models use the server key; no key is entered here.':cfg.provider==='puter'?'Puter uses its own sign-in; no API key is entered here.':isShared(cfg.provider)?$('key-provider').textContent+' uses the Vercel server key for confirmed accounts; usage may incur charges. No key is entered here.':'Switching AI providers clears this key. Connectors may require their own separate credentials.';$('codecraft-status').hidden=!isShared(cfg.provider);const state=cfg.provider==='codecraft'?{configured:codecraftConfigured,error:codecraftError}:extraShared[cfg.provider];$('codecraft-status').textContent=state?'Vercel: key '+(state.configured?'configured':'missing')+'. Presence only; access and validity are not verified.'+(state.error?' '+state.error:''):'';$('puter-connect-wrap').hidden=cfg.provider!=='puter';if(cfg.provider==='puter')updatePuterStatus();$('web-search').checked=cfg.webSearch;$('allow-proposals').checked=cfg.allowProposals!==false;$('box-enabled').checked=cfg.boxEnabled;$('box-token').value=cfg.boxToken;$('box-status').textContent='';$('mcp-status').textContent='';$('settings-error').textContent='';$('mcp-name').value='';$('mcp-url').value='';$('mcp-token').value='';$('mcp-json').value=JSON.stringify(cfg.mcpConfig||{mcpServers:{}},null,2);renderMcpToggles();$('skills-json').value=JSON.stringify(cfg.skills||DEFAULT_SKILLS,null,2);renderSkillToggles();$('dlg').showModal()};
 $('puter-connect').onclick=()=>{
   const sdk=window.puter;if(!sdk?.auth){$('puter-status').textContent='Puter is still loading. Try again shortly.';return;}
   const generation=accountGeneration;

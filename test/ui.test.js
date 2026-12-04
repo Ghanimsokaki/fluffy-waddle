@@ -20,11 +20,11 @@ async function makePage(configured=true,codecraft=false,extras=false,puterMock=n
   window.fetch=async (url,options={})=>{
     if(url==='/api/admin')return new Response(JSON.stringify({total_accounts:0,confirmed_accounts:0,new_accounts_7d:0,vip_accounts:0,current_window_messages:0,current_window_accounts:0}),{status:200});
     if(url==='/api/chat')return options.method==='POST'?(hostedLimit?new Response(JSON.stringify({error:{message:'Limit reached',code:'hosted_limit'}}),{status:429}):new Response('data: '+JSON.stringify({choices:[{delta:{content:'Hello from hosted'}}]})+'\n\ndata: [DONE]\n\n',{status:200})):new Response(JSON.stringify(hostedPlan),{status:200});
-    if(url==='/api/config')return new Response(JSON.stringify(configured?{supabaseUrl:'https://example.supabase.co',supabaseAnonKey:'public-key',codecraftConfigured:codecraft,moduckConfigured:extras,bytezConfigured:extras}:{}),{status:200});
+    if(url==='/api/config')return new Response(JSON.stringify(configured?{supabaseUrl:'https://example.supabase.co',supabaseAnonKey:'public-key',codecraftConfigured:codecraft,bytezConfigured:extras}:{}),{status:200});
     if(url==='/api/codecraft/models'){codecraftHeaders.push(options.headers);return new Response(JSON.stringify({data:[{id:'test-sonnet',type:'chat',capabilities:['tools','streaming']}]}),{status:200,headers:{'content-type':'application/json'}})}
     if(url==='/api/codecraft/chat/completions'){codecraftHeaders.push(options.headers);return new Response('data: '+JSON.stringify({choices:[{delta:{content:'Hello from CodeCraft'}}]})+'\n\ndata: [DONE]\n\n',{status:200,headers:{'content-type':'text/event-stream'}})}
-    if(url==='/api/moduck/models'||url==='/api/bytez/models'){codecraftHeaders.push(options.headers);return new Response(JSON.stringify(url.includes('moduck')?{data:[{id:'moduck-demo-chat'}]}:{output:[{modelId:'test/chat',task:'chat'}]}),{status:200})}
-    if(url==='/api/moduck/chat/completions'||url==='/api/bytez/chat/completions'){codecraftHeaders.push({headers:options.headers,body:JSON.parse(options.body)});return url.includes('moduck')?new Response(JSON.stringify({choices:[{message:{content:'Hello from Moduck'},finish_reason:'stop'}]}),{status:200}):new Response('data: '+JSON.stringify({choices:[{delta:{content:'Hello from Bytez'}}]})+'\n\ndata: [DONE]\n\n',{status:200});}
+    if(url==='/api/bytez/models'){codecraftHeaders.push(options.headers);return new Response(JSON.stringify({output:[{modelId:'test/chat',task:'chat'}]}),{status:200})}
+    if(url==='/api/bytez/chat/completions'){codecraftHeaders.push({headers:options.headers,body:JSON.parse(options.body)});return new Response('data: '+JSON.stringify({choices:[{delta:{content:'Hello from Bytez'}}]})+'\n\ndata: [DONE]\n\n',{status:200});}
     if(String(url).endsWith('/models'))return new Response(JSON.stringify(catalog),{status:200});
     throw new Error('Unexpected network request '+url);
   };
@@ -125,16 +125,15 @@ test('CodeCraft model selection and chat use only the account session, not a bro
   }finally{await window.happyDOM.abort();}
 });
 
-test('Moduck and Bytez use confirmed account sessions and their respective chat contracts',async()=>{
+test('Bytez uses a confirmed account session and streams through its server proxy',async()=>{
   const {window,codecraftHeaders}=await makePage(true,false,true);const d=window.document;
   try{
     d.getElementById('auth-email').value='alice@example.com';d.getElementById('auth-password').value='password';d.getElementById('auth-login').click();await pause();
-    for(const [p,model] of [['moduck','moduck-demo-chat'],['bytez','test/chat']]){
-      d.querySelector('[data-p="'+p+'"]').click();await pause();assert.equal(d.getElementById('mname').textContent,model.split('/').pop());
-      d.getElementById('settings').click();assert.equal(d.getElementById('ai-key').disabled,true);d.getElementById('s-cancel').click();
-      d.getElementById('input').value='Hello';d.getElementById('form').requestSubmit();await pause();assert.match(d.getElementById('wrap').textContent,new RegExp('Hello from '+(p==='moduck'?'Moduck':'Bytez')));
-      const request=codecraftHeaders.at(-1);assert.equal(request.headers.Authorization,'Bearer supabase-session');assert.equal(request.body.stream,p!=='moduck');if(p==='moduck')assert.equal(request.body.tools,undefined);
-    }
+    assert.equal(d.querySelector('[data-p="moduck"]'),null);
+    d.querySelector('[data-p="bytez"]').click();await pause();assert.equal(d.getElementById('mname').textContent,'chat');
+    d.getElementById('settings').click();assert.equal(d.getElementById('ai-key').disabled,true);d.getElementById('s-cancel').click();
+    d.getElementById('input').value='Hello';d.getElementById('form').requestSubmit();await pause();assert.match(d.getElementById('wrap').textContent,/Hello from Bytez/);
+    const request=codecraftHeaders.at(-1);assert.equal(request.headers.Authorization,'Bearer supabase-session');assert.equal(request.body.stream,true);
   }finally{await window.happyDOM.abort();}
 });
 
