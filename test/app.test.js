@@ -16,6 +16,7 @@ test('only public assets are served and cross-origin proxy requests are rejected
   await serverTest(async base => {
     assert.equal((await fetch(base + '/')).status, 200);
     const art=await fetch(base+'/gemby-cosmos.jpg');assert.equal(art.status,200);assert.match(art.headers.get('content-type'),/image\/jpeg/);
+    const studio=await fetch(base+'/studio.js');assert.equal(studio.status,200);assert.match(studio.headers.get('content-type'),/javascript/);
     const puter=await fetch(base+'/puter.js');assert.equal(puter.status,200);assert.match(puter.headers.get('content-type'),/javascript/);
     const schema=await fetch(base+'/schema.sql');assert.equal(schema.status,200);assert.match(await schema.text(),/enable row level security/i);
     for (const file of ['/server.js', '/.git/config', '/README.md', '/%2e%2e/server.js']) assert.equal((await fetch(base + file)).status, 404);

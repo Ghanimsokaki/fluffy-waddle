@@ -132,3 +132,18 @@ This optional provider gives confirmed Gemby accounts access to currently listed
    Set `is_vip = false` to remove access. Keep access to the SQL Editor and service key restricted to trusted administrators.
 
 The server verifies each Supabase session, checks the current free model catalog, rejects paid models and strips client-supplied tools, routing and plugins before calling OpenRouter. This does not prevent multiple confirmed account sign-ups or upstream pricing changes; configure provider budgets, sign-up restrictions, and infrastructure-level rate limiting and monitor usage. SQL behavior, payment pages and real provider access have not been tested on your Supabase/Vercel projects.
+
+
+## Creator Studio
+
+After signing in, select **Creator Studio** in the chat sidebar. The Scene editor provides a basic Roblox Studio–inspired workspace: add boxes, spheres and cylinders, select objects, use Move/Rotate/Scale handles or edit numeric properties, set colors and spin/float animations, then press **Play scene**. Click the viewport and use WASD or arrow keys to move the selected object temporarily; Stop restores edit positions. Drag to orbit and scroll to zoom. WebGL is required.
+
+Use **Code & preview** to write or paste a self-contained HTML/CSS/JavaScript animation or browser game, or start from the included samples. **Run preview** executes code only in a sandboxed, opaque-origin iframe with a restrictive Content Security Policy; external scripts and fetches are blocked by policy. It is not a perfect security boundary against all navigation, browser bugs or resource exhaustion—run only code you trust. Stop ends the preview. **Ask AI** prepares a prompt in the existing chat; submit it with your selected provider, then use **Open in Studio** on a generated code block (or paste it manually). AI cannot automatically change your scene; code and visual scenes are separate.
+
+Each account has one Studio project stored locally in the browser, not in Supabase; it is not synced to other devices and clearing browser data can erase it. Export/import the JSON project to back it up or transfer it. Scene files are limited to 100 parts and code to 200,000 characters. This is an early browser creator, not Roblox Studio: there is no Roblox publishing, multiplayer, physics engine, timeline/video export, video-file creation, mesh import, or downloadable standalone game.
+
+## Account card and admin analytics
+
+The signed-in account card shows the current email and opens account management. The designated admin (`emir.erningpraja@gmail.com`) receives an **Admin analytics** action and a 100-message hosted quota per rolling 24-hour window instead of 10. Other accounts retain the normal limit; VIP remains unlimited.
+
+Run `supabase/admin-analytics.sql` once in the Supabase SQL Editor after the hosted-plan setup. It replaces the hosted-usage function with one that checks the exact, confirmed email in `auth.users`, and adds a service-role-only aggregate analytics function. The browser never decides who is an admin and never receives the service-role key. `GET /api/admin` verifies the caller's Supabase session before using that key. Analytics include aggregate account counts and current quota-window usage, not emails or chat content. A failed authentication or database setup fails closed. Do not edit the email in browser code alone: update the SQL function for any future admin change.

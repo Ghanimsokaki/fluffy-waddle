@@ -18,6 +18,7 @@ async function makePage(configured=true,codecraft=false,extras=false,puterMock=n
   window.structuredClone=structuredClone;window.TextDecoder=TextDecoder;window.TextEncoder=TextEncoder;
   window.createGembyClient=()=>client;if(puterMock)window.puter=puterMock;
   window.fetch=async (url,options={})=>{
+    if(url==='/api/admin')return new Response(JSON.stringify({total_accounts:0,confirmed_accounts:0,new_accounts_7d:0,vip_accounts:0,current_window_messages:0,current_window_accounts:0}),{status:200});
     if(url==='/api/chat')return options.method==='POST'?(hostedLimit?new Response(JSON.stringify({error:{message:'Limit reached',code:'hosted_limit'}}),{status:429}):new Response('data: '+JSON.stringify({choices:[{delta:{content:'Hello from hosted'}}]})+'\n\ndata: [DONE]\n\n',{status:200})):new Response(JSON.stringify(hostedPlan),{status:200});
     if(url==='/api/config')return new Response(JSON.stringify(configured?{supabaseUrl:'https://example.supabase.co',supabaseAnonKey:'public-key',codecraftConfigured:codecraft,moduckConfigured:extras,bytezConfigured:extras}:{}),{status:200});
     if(url==='/api/codecraft/models'){codecraftHeaders.push(options.headers);return new Response(JSON.stringify({data:[{id:'test-sonnet',type:'chat',capabilities:['tools','streaming']}]}),{status:200,headers:{'content-type':'application/json'}})}
@@ -314,5 +315,36 @@ test('hosted plan badge, no-key chat and upgrade modal follow server plan',async
     setHostedPlan({is_vip:false,daily_messages:1,allowed:true});d.getElementById('input').value='Hi';d.getElementById('form').requestSubmit();await pause();assert.match(d.getElementById('wrap').textContent,/Hello from hosted/);assert.match(d.getElementById('plan-status').textContent,/9\/10/);
     setHostedPlan({is_vip:false,daily_messages:10,allowed:false});setHostedLimit(true);d.getElementById('input').value='Again';d.getElementById('form').requestSubmit();await pause();assert.equal(d.getElementById('vip-dlg').open,true);assert.match(d.getElementById('plan-status').textContent,/0\/10/);
     d.getElementById('vip-close').click();setHostedPlan({is_vip:true,daily_messages:10,allowed:true});await window.eval('refreshHostedPlan()');assert.match(d.getElementById('plan-status').textContent,/VIP Unlimited/);
+  }finally{await window.happyDOM.abort();}
+});
+
+test('signed-in account card identifies admin and loads private aggregate analytics',async()=>{
+  const {window}=await makePage(true,false,false,null,false,'https://app.example/#chat',{access_token:'supabase-session',user:{id:'emir.erningpraja@gmail.com',email:'emir.erningpraja@gmail.com'}});const d=window.document;
+  try{
+    assert.equal(d.getElementById('account-email').textContent,'emir.erningpraja@gmail.com');
+    assert.equal(d.getElementById('account-role').hidden,false);assert.equal(d.getElementById('open-admin').hidden,false);
+    d.getElementById('open-admin').click();await pause();assert.equal(d.getElementById('admin-dlg').open,true);
+    assert.equal(d.getElementById('stat-total').textContent,'0');
+    d.getElementById('admin-close').click();assert.equal(d.getElementById('admin-dlg').open,false);
+  }finally{window.happyDOM.close()}
+});
+
+test('Creator Studio edits, saves and isolates local projects and runs code only in a sandbox',async()=>{
+  const {window}=await makePage();const d=window.document;
+  try{
+    window.eval(fs.readFileSync('public/studio.js','utf8'));
+    d.getElementById('auth-email').value='alice@example.com';d.getElementById('auth-password').value='password';d.getElementById('auth-login').click();await pause();
+    d.getElementById('open-studio').click();await pause();assert.equal(d.getElementById('studio').hidden,false);
+    assert.equal(d.getElementById('studio-objects').querySelectorAll('button').length,3);
+    d.getElementById('studio-add-sphere').click();assert.equal(d.getElementById('studio-objects').querySelectorAll('button').length,4);
+    d.getElementById('studio-name').value='My planet';d.getElementById('studio-name').dispatchEvent(new window.Event('change'));
+    d.getElementById('studio-x').value='5';d.getElementById('studio-x').dispatchEvent(new window.Event('change'));
+    const saved=JSON.parse(window.localStorage.getItem('gemby.studio.alice@example.com'));assert.equal(saved.objects.at(-1).name,'My planet');assert.equal(saved.objects.at(-1).x,5);
+    d.getElementById('studio-code-tab').click();const code=d.getElementById('studio-code');code.value='<html><body><h1>My game</h1><script>window.gameRunning=true</script></body></html>';code.dispatchEvent(new window.Event('input'));d.getElementById('studio-run').click();
+    const frame=d.getElementById('studio-frame');assert.equal(frame.getAttribute('sandbox'),'allow-scripts');assert.match(frame.srcdoc,/Content-Security-Policy/);assert.match(frame.srcdoc,/connect-src 'none'/);assert.match(frame.srcdoc,/My game/);
+    d.getElementById('studio-stop').click();assert.equal(frame.hasAttribute('srcdoc'),false);
+    window.GembyStudio.open('bob');assert.equal(d.getElementById('studio-objects').querySelectorAll('button').length,3);assert.doesNotMatch(code.value,/My game/);
+    window.GembyStudio.open('alice@example.com');assert.equal(d.getElementById('studio-objects').querySelectorAll('button').length,4);assert.match(code.value,/My game/);
+    window.GembyStudio.close();assert.equal(d.getElementById('studio').hidden,true);
   }finally{await window.happyDOM.abort();}
 });

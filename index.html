@@ -125,6 +125,8 @@ select{border:1px solid var(--border);background:var(--panel);color:var(--text);
 .msg.user .bubble code{background:rgba(255,255,255,.22)}
 pre{position:relative;background:var(--code);color:var(--codeText);border-radius:12px;padding:14px;overflow-x:auto;margin:.6em 0}
 pre code{background:none!important;padding:0;color:inherit}
+pre:has([data-to-studio]){padding-top:38px}
+pre [data-to-studio]{right:68px}
 pre button{position:absolute;top:8px;right:8px;font-size:12px;border:1px solid #ffffff30;background:#ffffff14;color:#fff;border-radius:8px;padding:2px 8px}
 details.think{margin-bottom:8px;color:var(--muted);font-size:13px}
 details.think summary{cursor:pointer}
@@ -300,7 +302,9 @@ aside .brand{font-size:18px;letter-spacing:-.045em;margin-bottom:12px}
 .new{border:1px solid color-mix(in srgb,var(--accent) 24%,var(--border));background:color-mix(in srgb,var(--panel) 92%,var(--accent));padding:12px 14px;border-radius:14px;box-shadow:0 6px 20px rgba(95,70,170,.07)}
 .side-label{display:flex;justify-content:space-between;padding:14px 8px 0;color:var(--muted);font-size:9px;font-weight:800;letter-spacing:.14em}.side-label span{color:var(--accent)}
 #chats .chat{padding:10px;border-radius:11px}#chats .chat.active{box-shadow:inset 3px 0 0 var(--accent),0 5px 18px rgba(95,70,170,.08)}
-.plan-card{border:1px solid var(--border);border-radius:13px;padding:10px;background:color-mix(in srgb,var(--panel) 88%,var(--accent));display:grid;gap:7px}.plan-badge{font-size:12px;font-weight:700}.plan-card button{font-size:12px;padding:7px}.vip-perks{padding-left:20px;line-height:1.9}.vip-links{display:grid;gap:9px}.vip-links a{display:block;text-align:center;text-decoration:none}.vip-note{font-size:12px;color:var(--muted);line-height:1.6}.foot{border-top:1px solid var(--border);padding-top:12px;gap:6px}.foot .ghost{padding:8px 6px;font-size:12px}
+.account-card{display:flex;align-items:center;gap:11px;width:100%;padding:11px;border:1px solid var(--border);border-radius:16px;background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 9%,var(--panel)),var(--panel));text-align:left;box-shadow:0 6px 20px rgba(50,35,100,.05);transition:.2s}.account-card:hover{border-color:color-mix(in srgb,var(--accent) 60%,var(--border));transform:translateY(-1px);box-shadow:0 9px 24px rgba(80,55,160,.1)}.account-avatar{display:grid;place-items:center;flex:none;width:37px;height:37px;border-radius:12px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;font-weight:800;font-size:15px;box-shadow:0 5px 15px rgba(124,92,255,.25)}.account-copy{min-width:0;flex:1}.account-copy small,.account-copy strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.account-copy small{font-size:9px;letter-spacing:.12em;color:var(--muted);font-weight:800}.account-copy strong{font-size:12px;margin-top:2px}.account-role{display:inline-block;padding:2px 6px;border-radius:99px;background:color-mix(in srgb,var(--accent) 15%,var(--panel));color:var(--accent);font-size:8px;letter-spacing:.1em;vertical-align:2px}.account-chevron{color:var(--muted);font-size:17px}
+.plan-card{border:1px solid var(--border);border-radius:16px;padding:12px;background:var(--panel);display:grid;gap:9px;box-shadow:0 5px 18px rgba(50,35,100,.04)}.plan-heading{display:flex;align-items:center;gap:9px}.plan-icon{display:grid;place-items:center;width:29px;height:29px;border-radius:9px;background:color-mix(in srgb,var(--accent) 13%,var(--panel));color:var(--accent)}.plan-heading small{display:block;color:var(--muted);font-size:8px;font-weight:800;letter-spacing:.13em}.plan-badge{font-size:11px;font-weight:700}.plan-card button{font-size:12px;padding:8px}.admin-launch{width:100%;border:1px solid color-mix(in srgb,var(--accent) 35%,var(--border));border-radius:12px;padding:9px 11px;background:color-mix(in srgb,var(--accent) 8%,var(--panel));color:var(--accent);font-size:11px;font-weight:750;text-align:left}.admin-launch:hover{border-color:var(--accent)}
+.analytics-head{margin-bottom:20px}.analytics-head p{color:var(--muted);font-size:13px}.analytics-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:18px 0}.analytics-stat{padding:16px 12px;border:1px solid var(--border);border-radius:15px;background:var(--side)}.analytics-stat dt{font-size:10px;color:var(--muted);font-weight:700}.analytics-stat dd{margin:5px 0 0;font-size:26px;font-weight:800;letter-spacing:-.04em}.admin-note{font-size:12px;color:var(--muted);line-height:1.6}.admin-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:18px}@media(max-width:500px){.analytics-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}.plan-card button{font-size:12px;padding:7px}.vip-perks{padding-left:20px;line-height:1.9}.vip-links{display:grid;gap:9px}.vip-links a{display:block;text-align:center;text-decoration:none}.vip-note{font-size:12px;color:var(--muted);line-height:1.6}.foot{border-top:1px solid var(--border);padding-top:12px;gap:6px}.foot .ghost{padding:8px 6px;font-size:12px}
 main{background:radial-gradient(ellipse at 85% 0%,color-mix(in srgb,var(--accent) 11%,transparent),transparent 48%),radial-gradient(ellipse at 15% 100%,color-mix(in srgb,var(--accent2) 8%,transparent),transparent 40%),var(--bg)}
 header.top{padding-inline:22px;gap:12px;box-shadow:0 7px 30px rgba(30,20,80,.035)}
 header.top h1{max-width:190px;min-width:90px;letter-spacing:-.02em}
@@ -332,6 +336,24 @@ dialog h3{font-size:22px;letter-spacing:-.04em}dialog h4{margin-top:22px}
 
 .oauth-divider{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:11px;margin:16px 0 12px;text-align:center}.oauth-divider::before,.oauth-divider::after{content:"";height:1px;flex:1;background:var(--border)}
 .github-login{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;font-weight:650;padding:10px 14px}.github-login:disabled{opacity:.6;cursor:wait}
+
+/* Creator Studio: separate, account-local creation space. */
+.studio-launch{display:flex;justify-content:space-between;align-items:center;background:linear-gradient(110deg,#7657e3,#aa6bd8);color:white;border:0;border-radius:13px;padding:12px 14px;text-align:left;font-weight:750}.studio-launch span{font-size:9px;letter-spacing:.08em;opacity:.8}
+#studio{position:fixed;inset:0;z-index:60;background:var(--bg);color:var(--text);display:flex;flex-direction:column;overflow:auto}
+#studio[hidden],#studio [hidden]{display:none!important}
+.studio-header{display:flex;align-items:center;gap:24px;padding:14px 22px;border-bottom:1px solid var(--border);background:var(--panel);flex-wrap:wrap}
+.studio-brand{display:flex;gap:11px;align-items:center;min-width:185px}.studio-brand>span{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,#7958f5,#e467c9);color:white;font-size:22px}.studio-brand b,.studio-brand small{display:block}.studio-brand small{font-size:9px;color:var(--muted);letter-spacing:.12em;margin-top:3px}
+.studio-tabs{display:flex;background:var(--side);border:1px solid var(--border);border-radius:12px;padding:4px;gap:3px}.studio-tabs button,.studio-add button,.studio-object{background:none;border:0;color:var(--muted);border-radius:9px;padding:9px 12px}.studio-tabs button.selected{background:var(--panel);color:var(--text);box-shadow:var(--shadow)}
+.studio-header-actions{margin-left:auto;display:flex;align-items:center;gap:7px;flex-wrap:wrap}.studio-header-actions button,.studio-import{font-size:12px}.studio-header-actions #studio-save-status{color:var(--muted);font-size:11px}.studio-import{display:inline-block;margin:0;padding:8px;border-radius:10px;cursor:pointer;color:var(--text);background:var(--side)}.studio-import input{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}.studio-import:focus-within{outline:3px solid #a88cff;outline-offset:3px}
+.studio-layout{display:grid;grid-template-columns:230px minmax(300px,1fr) 250px;gap:12px;padding:14px;flex:1;min-height:0}
+#studio .studio-panel{width:auto;position:static;transform:none;box-shadow:none;display:block;overflow:auto;background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:16px}
+.studio-panel-title{font-size:10px;letter-spacing:.15em;color:var(--muted);font-weight:800;display:flex;justify-content:space-between}.studio-panel p,.studio-code-layout p{font-size:12px;line-height:1.6;color:var(--muted)}.studio-add{display:grid;gap:5px}.studio-add button{background:var(--side);text-align:left;color:var(--text)}.studio-add button:hover,.studio-object:hover{background:color-mix(in srgb,var(--accent) 16%,var(--panel))}.studio-section-label{font-size:10px;letter-spacing:.12em;color:var(--muted);font-weight:800;margin:20px 0 9px}.studio-objects{display:grid;gap:4px}.studio-object{text-align:left;overflow-wrap:anywhere}.studio-object.selected{color:var(--text);background:color-mix(in srgb,var(--accent) 16%,var(--panel))}
+.studio-stage{display:flex;flex-direction:column;min-height:360px;border:1px solid var(--border);border-radius:16px;overflow:hidden;background:var(--panel)}.studio-stage-top,.studio-code-head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 16px}.studio-stage-top strong,.studio-code-head strong{font-size:13px}.studio-stage-top small,.studio-code-head small{display:block;color:var(--muted);font-size:10px;margin-top:4px}.studio-stage-tools{display:flex;align-items:center;gap:4px;flex-wrap:wrap}.studio-stage-tools button:not(.studio-play){border:0;background:var(--side);color:var(--muted);padding:8px;border-radius:8px;font-size:11px}.studio-stage-tools button.selected{color:var(--accent);font-weight:800}.studio-play{background:#7e62e8;color:white;border:0;border-radius:10px;padding:10px 13px;white-space:nowrap}.studio-viewport{position:relative;flex:1;min-height:300px;background:#17162a;overflow:hidden}.studio-viewport canvas{width:100%;height:100%;display:block;touch-action:none}.studio-viewport-label{position:absolute;left:15px;top:15px;font-size:9px;color:#bcb2d8;letter-spacing:.12em;pointer-events:none}.studio-error{color:#eee!important;padding:40px}.studio-stage-bottom{display:flex;justify-content:space-between;gap:8px;padding:11px 16px;font-size:10px;color:var(--muted)}
+.studio-inspector input,.studio-inspector select{width:100%;font:inherit;color:var(--text);background:var(--side);border:1px solid var(--border);border-radius:8px;padding:8px}.studio-inspector input[type=color]{height:38px;padding:3px}.studio-inspector label{margin-top:12px}.studio-axis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.studio-axis label{min-width:0;margin:0;font-size:10px}.studio-axis input{min-width:0;font-size:12px}.studio-property-actions{display:flex;gap:5px;margin-top:18px}.studio-tip{border:1px solid var(--border);border-radius:12px;padding:12px;margin-top:22px;background:var(--side)}.studio-tip b{font-size:10px;color:var(--accent)}
+.studio-code-layout{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:14px;flex:1;min-height:0}.studio-code-editor,.studio-preview-panel{min-height:350px;display:flex;flex-direction:column;border:1px solid var(--border);border-radius:16px;background:var(--panel);overflow:hidden}.studio-code-editor>p,.studio-preview-panel>p{margin:0;padding:0 16px 12px}.studio-code-editor textarea{flex:1;margin:0 12px;min-height:250px;background:#17162a;color:#e6dfff;border:1px solid #343047;border-radius:12px;padding:15px;font:12px/1.6 monospace;white-space:pre;resize:none;max-height:none}.studio-code-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:12px}.studio-code-actions span{font-size:11px;color:var(--muted)}.studio-preview-panel iframe{flex:1;margin:0 12px 12px;min-height:280px;border:1px solid var(--border);border-radius:12px;background:white}.studio-live{font-size:10px;color:#40b795;letter-spacing:.1em}
+@media(max-width:900px){.studio-layout{grid-template-columns:180px minmax(250px,1fr)}#studio .studio-inspector{grid-column:1/-1}.studio-header{gap:10px}.studio-header-actions{margin-left:0}.studio-code-layout{grid-template-columns:1fr;overflow:auto}.studio-code-editor,.studio-preview-panel{min-height:440px}}
+@media(max-width:600px){#studio{overflow:auto}.studio-header{padding:10px}.studio-header-actions #studio-save-status{width:100%}.studio-layout{display:flex;flex-direction:column;min-height:auto}.studio-stage{min-height:410px;order:-1}.studio-objects{grid-template-columns:repeat(2,minmax(0,1fr))}.studio-code-layout{display:flex;flex-direction:column}.studio-stage-top small{max-width:190px}.studio-code-head{flex-wrap:wrap}}
+
 </style>
 </head>
 <body>
@@ -433,11 +455,18 @@ dialog h3{font-size:22px;letter-spacing:-.04em}dialog h4{margin-top:22px}
   <aside id="side">
     <div class="brand"><div class="logo"><img src="/icon.svg" alt=""></div>Gemby AIs</div>
     <button class="new" id="new">+ New chat</button>
+    <button class="studio-launch" id="open-studio" type="button">✦ &nbsp; Creator Studio <span>NEW ↗</span></button>
     <div class="side-label">YOUR CONVERSATIONS <span>✦</span></div>
     <div id="chats"></div>
     <span class="sync-status" id="sync-status" role="status">Sign in to sync</span>
     <button class="ghost" id="sync-retry" type="button" hidden>Retry sync</button>
-    <div class="plan-card"><span id="plan-status" class="plan-badge" role="status">Sign in to view hosted plan</span><button class="ghost" id="upgrade-vip" type="button">Upgrade to VIP</button></div>
+    <button class="account-card" id="account-summary" type="button" title="View account">
+      <span class="account-avatar" id="account-avatar" aria-hidden="true">G</span>
+      <span class="account-copy"><small id="account-label">WELCOME</small><strong id="account-email">Sign in to Gemby</strong> <span class="account-role" id="account-role" hidden>ADMIN</span></span>
+      <span class="account-chevron" aria-hidden="true">›</span>
+    </button>
+    <div class="plan-card"><div class="plan-heading"><span class="plan-icon" aria-hidden="true">✦</span><div><small>YOUR PLAN</small><span id="plan-status" class="plan-badge" role="status">Sign in to view hosted plan</span></div></div><button class="ghost" id="upgrade-vip" type="button">Upgrade to VIP</button></div>
+    <button class="admin-launch" id="open-admin" type="button" hidden>◈ &nbsp; Admin analytics &nbsp; →</button>
     <div class="foot">
       <button class="ghost" id="home">← Home</button>
       <button class="ghost" id="theme" title="Toggle theme" aria-label="Toggle theme">◐</button>
@@ -478,6 +507,20 @@ dialog h3{font-size:22px;letter-spacing:-.04em}dialog h4{margin-top:22px}
     </form>
   </main>
 </div>
+
+<section id="studio" hidden aria-label="Gemby Creator Studio">
+  <header class="studio-header">
+    <div class="studio-brand"><span>✦</span><div><b>Gemby Studio</b><small>YOUR CREATION WORKSPACE</small></div></div>
+    <div class="studio-tabs" role="tablist" aria-label="Studio workspace"><button id="studio-visual-tab" role="tab" aria-selected="true" class="selected">◈ Scene editor</button><button id="studio-code-tab" role="tab" aria-selected="false">⌘ Code & preview</button></div>
+    <div class="studio-header-actions"><span id="studio-save-status" role="status">Saved on this device</span><button id="studio-ask" class="ghost" type="button">✦ Ask AI</button><button id="studio-export" class="ghost" type="button">Export</button><label class="studio-import">Import<input id="studio-import" type="file" accept="application/json,.json"></label><button id="studio-close" class="primary" type="button">← Chat</button></div>
+  </header>
+  <div id="studio-visual" class="studio-layout">
+    <aside class="studio-panel studio-explorer"><div class="studio-panel-title"><span>EXPLORER</span><span>◈</span></div><p>Build your world with parts.</p><div class="studio-add"><button id="studio-add-box" type="button">▣ Box</button><button id="studio-add-sphere" type="button">● Sphere</button><button id="studio-add-cylinder" type="button">⬤ Cylinder</button></div><div class="studio-section-label">SCENE OBJECTS</div><div id="studio-objects" class="studio-objects"></div></aside>
+    <div class="studio-stage"><div class="studio-stage-top"><div><strong>World view</strong><small id="studio-mode-note">Select a part · drag handles to transform · orbit and zoom</small></div><div class="studio-stage-tools"><button id="studio-tool-translate" class="selected" type="button" title="Move selected object">Move</button><button id="studio-tool-rotate" type="button" title="Rotate selected object">Rotate</button><button id="studio-tool-scale" type="button" title="Scale selected object">Scale</button><button id="studio-play" class="studio-play" type="button">▶ Play scene</button></div></div><div id="studio-viewport" class="studio-viewport"><p id="studio-viewport-error" class="studio-error" hidden></p><span class="studio-viewport-label">PERSPECTIVE &nbsp; ◇ &nbsp; 3D</span></div><div class="studio-stage-bottom"><span>✦ SCENE STUDIO</span><span>3D objects · animation · play mode</span></div></div>
+    <aside class="studio-panel studio-inspector"><div class="studio-panel-title"><span>PROPERTIES</span><span>✧</span></div><p id="studio-no-selection">Select an object to edit its properties.</p><div id="studio-properties" hidden><label for="studio-name">Name</label><input id="studio-name" maxlength="60"><label for="studio-color">Color</label><input id="studio-color" type="color"><div class="studio-section-label">POSITION</div><div class="studio-axis"><label>X<input id="studio-x" type="number" step="0.1" min="-100" max="100"></label><label>Y<input id="studio-y" type="number" step="0.1" min="-100" max="100"></label><label>Z<input id="studio-z" type="number" step="0.1" min="-100" max="100"></label></div><div class="studio-section-label">SIZE</div><div class="studio-axis"><label>X<input id="studio-sx" type="number" step="0.1" min="0.1" max="50"></label><label>Y<input id="studio-sy" type="number" step="0.1" min="0.1" max="50"></label><label>Z<input id="studio-sz" type="number" step="0.1" min="0.1" max="50"></label></div><div class="studio-section-label">ROTATION °</div><div class="studio-axis"><label>X<input id="studio-rx" type="number" step="1" min="-360" max="360"></label><label>Y<input id="studio-ry" type="number" step="1" min="-360" max="360"></label><label>Z<input id="studio-rz" type="number" step="1" min="-360" max="360"></label></div><label for="studio-animation">Animation</label><select id="studio-animation"><option value="none">None</option><option value="spin">Spin</option><option value="bob">Float</option></select><div class="studio-property-actions"><button id="studio-duplicate" class="ghost" type="button">Duplicate</button><button id="studio-delete" class="ghost" type="button">Delete</button></div></div><div class="studio-tip"><b>✦ CREATOR TIP</b><p>Press Play to see animations. Click the viewport and move the selected part with WASD or arrow keys.</p></div></aside>
+  </div>
+  <div id="studio-code-workspace" class="studio-code-layout" hidden><div class="studio-code-editor"><div class="studio-code-head"><div><strong>Code lab</strong><small>HTML · CSS · JavaScript</small></div><div><button class="ghost" id="studio-template-animation" type="button">Animation starter</button><button class="ghost" id="studio-template-game" type="button">Game starter</button></div></div><p>Write code or paste a complete HTML response from Gemby chat. External scripts and network requests are blocked in preview.</p><textarea id="studio-code" aria-label="HTML code editor" spellcheck="false"></textarea><div class="studio-code-actions"><button class="primary" id="studio-run" type="button">▶ Run preview</button><button class="ghost" id="studio-stop" type="button">■ Stop</button><span id="studio-code-status" role="status">Preview stopped.</span></div></div><div class="studio-preview-panel"><div class="studio-code-head"><div><strong>Live preview</strong><small>ISOLATED FRAME</small></div><span class="studio-live">● PREVIEW</span></div><iframe id="studio-frame" title="Code preview" sandbox="allow-scripts" referrerpolicy="no-referrer"></iframe><p>Run only code you trust. Browser isolation helps protect the app, but cannot prevent all resource abuse or navigation.</p></div></div>
+</section>
 
 <div id="toast"></div>
 <dialog id="dlg">
@@ -525,6 +568,19 @@ dialog h3{font-size:22px;letter-spacing:-.04em}dialog h4{margin-top:22px}
   <div class="vip-links"><a class="primary" href="https://trakteer.id/yourname" target="_blank" rel="noopener noreferrer">Pay via GoPay / QRIS (Indonesia)</a><a class="ghost" href="https://ko-fi.com/yourname" target="_blank" rel="noopener noreferrer">Pay via Card / PayPal (International)</a></div>
   <p class="vip-note">Write your Gemby AIs account email in your tip message so we can activate your VIP status! Activation is manual. Free usage resets after 24 hours. Payment links are placeholders until configured by the site owner.</p>
   <button class="ghost" id="vip-close" type="button">Close</button>
+</dialog>
+<dialog id="admin-dlg" aria-labelledby="admin-title">
+  <div class="analytics-head"><div class="eyebrow">✦ &nbsp; ADMIN DASHBOARD</div><h2 id="admin-title">Gemby at a glance.</h2><p>Private, aggregate usage for your Gemby project. No chat content is shown.</p></div>
+  <dl class="analytics-grid">
+    <div class="analytics-stat"><dt>Total accounts</dt><dd id="stat-total">—</dd></div>
+    <div class="analytics-stat"><dt>Confirmed accounts</dt><dd id="stat-confirmed">—</dd></div>
+    <div class="analytics-stat"><dt>New · 7 days</dt><dd id="stat-new">—</dd></div>
+    <div class="analytics-stat"><dt>VIP accounts</dt><dd id="stat-vip">—</dd></div>
+    <div class="analytics-stat"><dt>Hosted messages · 24h</dt><dd id="stat-messages">—</dd></div>
+    <div class="analytics-stat"><dt>Active accounts · 24h</dt><dd id="stat-active">—</dd></div>
+  </dl>
+  <p class="admin-note" id="admin-message" role="status">Usage is based on the current 24-hour quota windows, not a calendar day.</p>
+  <div class="admin-actions"><button class="primary" id="admin-refresh" type="button">Refresh analytics</button><button class="ghost" id="admin-close" type="button">Close</button></div>
 </dialog>
 <dialog id="auth-dlg">
   <h3>Welcome to Gemby AIs</h3>
@@ -583,6 +639,8 @@ const isShared=p=>['codecraft','moduck','bytez'].includes(p);
 const usesBrowserKey=p=>p==='openrouter'||p==='nvidia';
 let puterError='',puterLoadPromise=null,puterAuthorizedGeneration=-1,puterLoginAttempt=0,pendingPuterLogin=null;
 let busy=false,ctrl=null,accountClient=null,currentUser=null,accountReady=false,accountGeneration=0,saveQueue=Promise.resolve(),recoveryMode=false,syncFailed=false,accountConfigError='';
+let studioPromise=null;
+function loadStudio(){if(window.GembyStudio)return Promise.resolve(window.GembyStudio);if(!studioPromise)studioPromise=new Promise((resolve,reject)=>{const script=document.createElement('script');script.src='/studio.js';script.onload=()=>window.GembyStudio?resolve(window.GembyStudio):reject(new Error('Studio unavailable'));script.onerror=()=>reject(new Error('Could not load Studio'));document.head.appendChild(script)}).catch(e=>{studioPromise=null;throw e});return studioPromise;}
 const privateKey=id=>'gemby.private.'+id;
 const uid=()=>crypto.randomUUID();
 const active=()=>chats.find(c=>c.id===cur);
@@ -616,8 +674,14 @@ async function applySession(session,event){
   const user=session?.user||null;
   if(user&&currentUser?.id===user.id&&accountReady)return;
   const generation=++accountGeneration;
+  window.GembyStudio?.close();$('studio').hidden=true;
   ctrl?.abort();if($('dlg').open)$('dlg').close();for(const id of ['ai-key','box-token','mcp-token','mcp-json'])$(id).value='';currentUser=user;accountReady=false;models.codecraft=[];models.moduck=[];models.bytez=[];models.puter=[];for(const p of ['codecraft','moduck','bytez','puter'])modelMetadata[p]=Object.create(null);puterError='';for(const p of ['moduck','bytez'])extraShared[p].error='';codecraftCapabilities=Object.create(null);codecraftError='';syncFailed=false;$('sync-retry').hidden=true;$('auth-retry').hidden=true;$('sync-status').textContent=user?'Loading account…':'Sign in to sync';chats=[];cur=null;cfg=DEFAULT_CFG();
-  $('account').textContent=user?'Account':'Sign in';$('plan-status').textContent=user?'Loading hosted plan…':'Sign in to view hosted plan';if($('vip-dlg').open)$('vip-dlg').close();renderAll();
+  const email=typeof user?.email==='string'?user.email:'';
+  $('account').textContent=user?'Account':'Sign in';$('account-email').textContent=email||'Sign in to Gemby';$('account-label').textContent=email?'SIGNED IN':'WELCOME';$('account-avatar').textContent=email?email[0].toUpperCase():'G';
+  const isAdmin=email.toLowerCase()==='emir.erningpraja@gmail.com';
+  $('account-role').hidden=!isAdmin;$('open-admin').hidden=!isAdmin;
+  if(!isAdmin&&$('admin-dlg').open)$('admin-dlg').close();
+  $('plan-status').textContent=user?'Loading hosted plan…':'Sign in to view hosted plan';if($('vip-dlg').open)$('vip-dlg').close();renderAll();
   if(!user){if(githubCallback&&event==='INITIAL_SESSION'){clearGithubCallback();route();openAccount('GitHub sign-in did not complete. Please try again or check the provider setup.');}if(event==='SIGNED_OUT'){$('auth-email').value='';$('auth-password').value='';toast('Signed out.')}return;}
   $('auth-message').textContent='Loading your account…';
   let data,error;try{({data,error}=await accountClient.from('gemby_profiles').select('chats,settings').eq('user_id',user.id).maybeSingle())}catch(e){error=e}
@@ -650,7 +714,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 function inline(s){return esc(s).replace(/\[([^\]\n]+)\]\((https?:\/\/[^\s)<>]+)\)/g,(_,label,url)=>`<a href="${url}" target="_blank" rel="noopener noreferrer">${label}</a>`).replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>')}
 function md(t){
   return t.split(/```/).map((p,i)=>{
-    if(i%2){const nl=p.indexOf('\n');const body=nl>-1?p.slice(nl+1):p;return `<pre><button data-copy>Copy</button><code>${esc(body.replace(/\n$/,''))}</code></pre>`}
+    if(i%2){const nl=p.indexOf('\n');const body=nl>-1?p.slice(nl+1):p;return `<pre><button data-copy>Copy</button><code>${esc(body.replace(/\n$/,''))}</code><button data-to-studio type="button">Open in Studio</button></pre>`}
     return p.split(/\n{2,}/).filter(x=>x.trim()).map(b=>{
       const L=b.split('\n');
       if(L.every(l=>/^\s*[-*]\s+/.test(l)))return '<ul>'+L.map(l=>'<li>'+inline(l.replace(/^\s*[-*]\s+/,''))+'</li>').join('')+'</ul>';
@@ -705,7 +769,10 @@ async function refreshHostedPlan(){
     if(!response.ok)throw new Error('Plan unavailable');const plan=await response.json();
     if(currentUser?.id!==id||generation!==accountGeneration)return;
     if(typeof plan.is_vip!=='boolean'||!Number.isInteger(plan.daily_messages))throw new Error('Invalid plan');
-    $('plan-status').textContent=plan.is_vip?'⭐ VIP Unlimited':'Free Plan: '+Math.max(0,10-plan.daily_messages)+'/10 messages left today';
+    const limit=Number.isInteger(plan.message_limit)&&plan.message_limit>0?plan.message_limit:10;
+    const admin=plan.is_admin===true||$('account-email').textContent.toLowerCase()==='emir.erningpraja@gmail.com';
+    $('account-role').hidden=!admin;$('open-admin').hidden=!admin;
+    $('plan-status').textContent=plan.is_vip?'⭐ VIP Unlimited':(admin?'Admin · ':'Free Plan · ')+Math.max(0,limit-plan.daily_messages)+'/'+limit+' messages left today';
   }catch{if(currentUser?.id===id&&generation===accountGeneration)$('plan-status').textContent='Hosted plan unavailable';}
 }
 /* ---------- models ---------- */
@@ -1121,6 +1188,9 @@ $('input').oninput=fit;
 $('new').onclick=()=>{cur=null;save();renderAll();$('input').focus();$('side').classList.remove('open')};
 $('menu').onclick=()=>$('side').classList.toggle('open');
 $('home').onclick=()=>{location.hash='top'};
+$('open-studio').onclick=async()=>{if(!requireAccount())return;const id=currentUser.id,generation=accountGeneration;try{const studio=await loadStudio();if(currentUser?.id!==id||accountGeneration!==generation||!accountReady)return;studio.open(id)}catch(e){toast(e.message)}};
+$('studio-close').onclick=()=>window.GembyStudio?.close();
+$('studio-ask').onclick=()=>{window.GembyStudio?.close();$('input').value='Create a complete self-contained HTML, CSS and JavaScript project for Gemby Studio. Use no external libraries or network requests. Build: ';$('input').focus();fit()};
 $('down').onclick=toBottom;
 $('feed').addEventListener('scroll',()=>$('down').classList.toggle('show',!nearBottom()),{passive:true});
 $('prov').onclick=e=>{const b=e.target.closest('button');if(!b||!requireAccount())return;if(cfg.provider!==b.dataset.p){if(cfg.aiKey&&!confirm('Switching provider clears your current AI key. Continue?'))return;cfg.provider=b.dataset.p;cfg.aiKey='';saveCfg();toast(cfg.provider==='puter'?'Connect Puter in Settings.':cfg.provider==='hosted'?'Hosted free models need no browser key.':isShared(cfg.provider)?'Using the server key for confirmed accounts.':'Add a key for the selected provider.')}renderModels();if(isShared(cfg.provider)||cfg.provider==='puter')loadModels()};
@@ -1132,6 +1202,7 @@ document.addEventListener('pointerdown',e=>{if(!e.target.closest('.mp'))$('mpop'
 document.addEventListener('pointermove',e=>{const c=e.target.closest&&e.target.closest('.card');if(c){const r=c.getBoundingClientRect();c.style.setProperty('--mx',(e.clientX-r.left)+'px');c.style.setProperty('--my',(e.clientY-r.top)+'px')}},{passive:true});
 addEventListener('keydown',e=>{
   const chat=document.body.classList.contains('chat');
+  if(!$('studio').hidden)return;
   if(chat&&(e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();$('mpop').hidden=false;$('msearch').value='';renderModels();$('msearch').focus()}
   else if(e.key==='Escape'){$('mpop').hidden=true;$('side').classList.remove('open')}
   else if(chat&&e.key==='/'&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){e.preventDefault();$('input').focus()}
@@ -1152,6 +1223,8 @@ document.addEventListener('click',e=>{
   const chip=e.target.closest('[data-chip]');if(chip)send(chip.dataset.chip);
   const cp=e.target.closest('[data-copy]');
   if(cp){navigator.clipboard?.writeText(cp.nextElementSibling.textContent);cp.textContent='Copied';setTimeout(()=>cp.textContent='Copy',1200)}
+  const toStudio=e.target.closest('[data-to-studio]');
+  if(toStudio){const code=toStudio.parentElement.querySelector('code')?.textContent;if(code&&requireAccount()&&confirm('Replace the current Studio code with this code block?')){const id=currentUser.id,generation=accountGeneration;loadStudio().then(studio=>{if(currentUser?.id!==id||accountGeneration!==generation||!accountReady)return;studio.open(id);if(!studio.setCode(code))toast('Code exceeds the Studio limit.')}).catch(e=>toast(e.message));}}
   const act=e.target.closest('[data-act]');
   if(act){
     const msg=act.closest('.msg'),c=active();
@@ -1162,7 +1235,23 @@ document.addEventListener('click',e=>{
 });
 $('sync-retry').onclick=()=>{if(requireAccount())persist()};
 $('auth-retry').onclick=()=>{if(currentUser)applySession({user:currentUser},'RETRY')};
-$('account').onclick=()=>openAccount(currentUser?'Signed in as '+(currentUser.email||'your account')+'.':'Sign in or create an account.');
+$('account').onclick=$('account-summary').onclick=()=>openAccount(currentUser?'Signed in as '+(currentUser.email||'your account')+'.':'Sign in or create an account.');
+async function loadAnalytics(){
+  if(!currentUser||!accountReady)return;
+  const id=currentUser.id,generation=accountGeneration,button=$('admin-refresh');button.disabled=true;$('admin-message').textContent='Loading private analytics…';
+  try{
+    const token=await codecraftSession();const response=await fetch('/api/admin',{headers:{Authorization:'Bearer '+token},cache:'no-store'});
+    const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error?.message||'Could not load analytics.');
+    if(currentUser?.id!==id||generation!==accountGeneration)return;
+    const ids={total_accounts:'stat-total',confirmed_accounts:'stat-confirmed',new_accounts_7d:'stat-new',vip_accounts:'stat-vip',current_window_messages:'stat-messages',current_window_accounts:'stat-active'};
+    for(const [key,element] of Object.entries(ids)){if(!Number.isSafeInteger(data[key])||data[key]<0)throw new Error('Invalid analytics response.');$(element).textContent=data[key].toLocaleString()}
+    $('admin-message').textContent='Updated just now · Usage is based on the current 24-hour quota windows.';
+  }catch(e){if(currentUser?.id===id&&generation===accountGeneration)$('admin-message').textContent=e.message}
+  finally{if(currentUser?.id===id&&generation===accountGeneration)button.disabled=false;}
+}
+$('open-admin').onclick=()=>{if(requireAccount()){$('admin-dlg').showModal();void loadAnalytics()}};
+$('admin-refresh').onclick=()=>void loadAnalytics();
+$('admin-close').onclick=()=>$('admin-dlg').close();
 $('auth-close').onclick=()=>$('auth-dlg').close();
 $('auth-import').onclick=async()=>{
   if(!requireAccount())return;const old=store.get('fw.chats',[]);
