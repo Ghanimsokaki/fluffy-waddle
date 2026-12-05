@@ -42,15 +42,15 @@ npm start                 # builds browser auth client and listens on http://loc
 npm test
 ```
 
-On Vercel, import the repository using the **Other** framework preset. The build command and output directory are in `vercel.json`. Functions proxy NVIDIA, Simular, CodeCraft, Moduck, and Bytez requests to fixed upstream hosts. The chat/tool proxies require a user-supplied bearer token but do not authenticate users themselves. Protect or rate-limit your deployment as appropriate; they are not multi-tenant gateways.
+On Vercel, import the repository using the **Other** framework preset. The build command and output directory are in `vercel.json`. Functions proxy NVIDIA, Simular, CodeCraft, and Bytez requests to fixed upstream hosts. The chat/tool proxies require a user-supplied bearer token but do not authenticate users themselves. Protect or rate-limit your deployment as appropriate; they are not multi-tenant gateways.
 
 ## One AI key
 
-Choose OpenRouter or NVIDIA in the chat header, then add the corresponding API key in **Settings**. Only one browser AI-provider key is stored at a time; switching provider clears it. OpenRouter calls go directly to OpenRouter; NVIDIA calls use the included fixed-destination proxy. Neither silently falls back to a server key. CodeCraft, Moduck, and Bytez are separately selected providers using the Vercel keys described below. AI keys are not sent to MCP servers. A separate connector may require its own credentials—an AI-provider key does not authenticate third-party services.
+Choose OpenRouter or NVIDIA in the chat header, then add the corresponding API key in **Settings**. Only one browser AI-provider key is stored at a time; switching provider clears it. OpenRouter calls go directly to OpenRouter; NVIDIA calls use the included fixed-destination proxy. Neither silently falls back to a server key. CodeCraft and Bytez are separately selected providers using the Vercel keys described below. AI keys are not sent to MCP servers. A separate connector may require its own credentials—an AI-provider key does not authenticate third-party services.
 
-OpenRouter web search is optional in Settings and may incur charges even for free models. It requires an OpenRouter model/provider that supports the search tool. This OpenRouter search option is not supported with NVIDIA, CodeCraft, Moduck, or Bytez.
+OpenRouter web search is optional in Settings and may incur charges even for free models. It requires an OpenRouter model/provider that supports the search tool. This OpenRouter search option is not supported with NVIDIA, CodeCraft, or Bytez.
 
-Existing `CODECRAFT_ALLOWED_EMAILS`, `MODUCK_ALLOWED_EMAILS`, and `BYTEZ_ALLOWED_EMAILS` environment variables are ignored and can be removed after deploying this version. They no longer restrict access.
+Existing `CODECRAFT_ALLOWED_EMAILS` and `BYTEZ_ALLOWED_EMAILS` environment variables are ignored and can be removed after deploying this version. They no longer restrict access.
 
 ## Puter.js AI
 
@@ -72,19 +72,17 @@ Also configure `SUPABASE_URL` and `SUPABASE_ANON_KEY` as described above. Select
 
 The server checks each request's session with Supabase and rejects unconfirmed accounts before it uses the server key. The session is not forwarded to CodeCraft; the CodeCraft key is not returned to the browser or sent to MCP servers. **Any confirmed account can spend the shared key's quota**, including anyone who can register if sign-ups are open. There is no app-level rate or spending limit. Configure provider budgets and rate limits, restrict sign-ups if appropriate, and protect your deployment before production. This feature has automated mocked tests but has not been verified against a live Supabase or CodeCraft account.
 
-## Moduck and Bytez on Vercel
+## Bytez on Vercel
 
-Both providers use server-side keys for any confirmed Supabase account. Set these values in **Vercel → Project → Settings → Environment Variables**, select the environments you use, and redeploy:
+Bytez uses a server-side key for any confirmed Supabase account. Set this value in **Vercel → Project → Settings → Environment Variables**, select the environments you use, and redeploy:
 
 | Variable | Value |
 | --- | --- |
-| `MODUCK_API_KEY` | Your Moduck text-scoped API key |
-| `MODUCK_API_BASE_URL` | The HTTPS API service origin supplied by Moduck for your account, without `/v1` (for example, `https://api.moduck.ai`) |
 | `BYTEZ_API_KEY` | Your Bytez API key |
 
-Also configure `SUPABASE_URL` and `SUPABASE_ANON_KEY` as above. The Moduck origin is restricted to `moduck.ai` and its subdomains, without credentials, ports, paths, query strings or fragments; if your account uses a different origin, it will not work without a security-reviewed configuration change. Do not paste keys into chat or commit them. After deploying, sign in with a confirmed email, select a provider and choose from its returned model list. Bytez's list is filtered to its open-source chat catalog; some models may require additional access or billing, and its closed-source models may require an additional provider key, which this integration does not configure.
+Also configure `SUPABASE_URL` and `SUPABASE_ANON_KEY` as above. Do not paste keys into chat or commit them. After deploying, sign in with a confirmed email, select **Bytez**, and choose from its returned model list. Bytez's list is filtered to its open-source chat catalog; some models may require additional access or billing, and its closed-source models may require an additional provider key, which this integration does not configure.
 
-Moduck's documented text contract is non-streaming, limited to ten messages and 4096 UTF-8 bytes of message content. It does not support connector tools, proposals or OpenRouter web search in this integration. For Bytez, streaming and tools depend on the selected model. Both services may charge for use. There is no application-level rate or spending limit: any confirmed account can spend the shared quota, including anyone who can register if sign-ups are open. Configure provider budgets and rate limits, restrict sign-ups if appropriate, and protect your deployment. Neither provider has been tested against a live account; model availability and API behavior must be verified with your own credentials.
+For Bytez, streaming and tools depend on the selected model. Bytez may charge for use. There is no application-level rate or spending limit: any confirmed account can spend the shared quota, including anyone who can register if sign-ups are open. Configure provider budgets and rate limits, restrict sign-ups if appropriate, and protect your deployment. This integration has automated mocked tests but has not been verified against a live Bytez account; model availability and API behavior must be verified with your own credentials.
 
 ## MCP connectors and skills
 
@@ -113,7 +111,7 @@ Run `npm test` and `npm run build`. The automated tests mock provider and Supaba
 
 ### Model specifications
 
-The model picker shows catalog-reported context and maximum output tokens, parameter count, input modalities, and tool-calling or reasoning controls when the selected provider supplies those fields. Search also matches displayed specifications. Missing data is shown as unavailable rather than guessed from model names. Tool calling does not by itself make a model an agent, and listed model capabilities do not guarantee that Gemby supports them: Puter and Moduck, for example, do not support MCP tools in this integration, and Gemby currently sends text rather than image inputs. Actual limits and availability can vary by provider.
+The model picker shows catalog-reported context and maximum output tokens, parameter count, input modalities, and tool-calling or reasoning controls when the selected provider supplies those fields. Search also matches displayed specifications. Missing data is shown as unavailable rather than guessed from model names. Tool calling does not by itself make a model an agent, and listed model capabilities do not guarantee that Gemby supports them: Puter, for example, does not support MCP tools in this integration, and Gemby currently sends text rather than image inputs. Actual limits and availability can vary by provider.
 
 
 ## Gemby Free (Hosted) and VIP
@@ -132,3 +130,18 @@ This optional provider gives confirmed Gemby accounts access to currently listed
    Set `is_vip = false` to remove access. Keep access to the SQL Editor and service key restricted to trusted administrators.
 
 The server verifies each Supabase session, checks the current free model catalog, rejects paid models and strips client-supplied tools, routing and plugins before calling OpenRouter. This does not prevent multiple confirmed account sign-ups or upstream pricing changes; configure provider budgets, sign-up restrictions, and infrastructure-level rate limiting and monitor usage. SQL behavior, payment pages and real provider access have not been tested on your Supabase/Vercel projects.
+
+
+## Creator Studio
+
+After signing in, select **Creator Studio** in the chat sidebar. The Scene editor provides a basic Roblox Studio–inspired workspace: add boxes, spheres and cylinders, select objects, use Move/Rotate/Scale handles or edit numeric properties, set colors and spin/float animations, then press **Play scene**. Click the viewport and use WASD or arrow keys to move the selected object temporarily; Stop restores edit positions. Drag to orbit and scroll to zoom. WebGL is required.
+
+Use **Code & preview** to write or paste a self-contained HTML/CSS/JavaScript animation or browser game, or start from the included samples. **Run preview** executes code only in a sandboxed, opaque-origin iframe with a restrictive Content Security Policy; external scripts and fetches are blocked by policy. It is not a perfect security boundary against all navigation, browser bugs or resource exhaustion—run only code you trust. Stop ends the preview. **Ask AI** prepares a prompt in the existing chat; submit it with your selected provider, then use **Open in Studio** on a generated code block (or paste it manually). AI cannot automatically change your scene; code and visual scenes are separate.
+
+Each account has one Studio project stored locally in the browser, not in Supabase; it is not synced to other devices and clearing browser data can erase it. Export/import the JSON project to back it up or transfer it. Scene files are limited to 100 parts and code to 200,000 characters. This is an early browser creator, not Roblox Studio: there is no Roblox publishing, multiplayer, physics engine, timeline/video export, video-file creation, mesh import, or downloadable standalone game.
+
+## Account card and admin analytics
+
+The signed-in account card shows the current email and opens account management. The designated admin (`emir.erningpraja@gmail.com`) receives an **Admin analytics** action and a 100-message hosted quota per rolling 24-hour window instead of 10. Other accounts retain the normal limit; VIP remains unlimited.
+
+Run `supabase/admin-analytics.sql` once in the Supabase SQL Editor after the hosted-plan setup. It replaces the hosted-usage function with one that checks the exact, confirmed email in `auth.users`, and adds a service-role-only aggregate analytics function. The browser never decides who is an admin and never receives the service-role key. `GET /api/admin` verifies the caller's Supabase session before using that key. Analytics include aggregate account counts and current quota-window usage, not emails or chat content. A failed authentication or database setup fails closed. Do not edit the email in browser code alone: update the SQL function for any future admin change.

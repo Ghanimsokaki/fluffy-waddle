@@ -16,6 +16,7 @@ test('only public assets are served and cross-origin proxy requests are rejected
   await serverTest(async base => {
     assert.equal((await fetch(base + '/')).status, 200);
     const art=await fetch(base+'/gemby-cosmos.jpg');assert.equal(art.status,200);assert.match(art.headers.get('content-type'),/image\/jpeg/);
+    const studio=await fetch(base+'/studio.js');assert.equal(studio.status,200);assert.match(studio.headers.get('content-type'),/javascript/);
     const puter=await fetch(base+'/puter.js');assert.equal(puter.status,200);assert.match(puter.headers.get('content-type'),/javascript/);
     const schema=await fetch(base+'/schema.sql');assert.equal(schema.status,200);assert.match(await schema.text(),/enable row level security/i);
     for (const file of ['/server.js', '/.git/config', '/README.md', '/%2e%2e/server.js']) assert.equal((await fetch(base + file)).status, 404);
@@ -120,7 +121,7 @@ test('configuration only exposes public Supabase config, not provider credential
   const before=names.map(n=>process.env[n]);
   process.env.OPENROUTER_API_KEY='or-secret';process.env.NVIDIA_API_KEY='nv-secret';process.env.BOX_ACCESS_TOKEN='box-secret';
   process.env.SUPABASE_URL='https://example.supabase.co';process.env.SUPABASE_ANON_KEY='public-key';process.env.CODECRAFT_API_KEY='cc-secret';process.env.CODECRAFT_ALLOWED_EMAILS='owner@example.com';
-  try {await serverTest(async base=>{const res=await fetch(base+'/api/config');const raw=await res.text();assert.equal(res.headers.get('cache-control'),'no-store');assert.deepEqual(JSON.parse(raw),{supabaseUrl:'https://example.supabase.co',supabaseAnonKey:'public-key',codecraftConfigured:true,moduckConfigured:false,bytezConfigured:false});assert.doesNotMatch(raw,/or-secret|nv-secret|box-secret|cc-secret|owner@example.com/);});}
+  try {await serverTest(async base=>{const res=await fetch(base+'/api/config');const raw=await res.text();assert.equal(res.headers.get('cache-control'),'no-store');assert.deepEqual(JSON.parse(raw),{supabaseUrl:'https://example.supabase.co',supabaseAnonKey:'public-key',codecraftConfigured:true,bytezConfigured:false});assert.doesNotMatch(raw,/or-secret|nv-secret|box-secret|cc-secret|owner@example.com/);});}
   finally{names.forEach((n,i)=>before[i]===undefined?delete process.env[n]:process.env[n]=before[i]);}
 });
 
@@ -334,22 +335,20 @@ test('saved CodeCraft model is preserved while the live model list is loading',(
   ctx.models.codecraft=['another-model','saved-sonnet'];ctx.renderModels();assert.equal(elements.mname.textContent,'saved-sonnet');
 });
 
-test('Moduck and Bytez server keys require a confirmed session and use fixed destinations', async()=>{
+test('Bytez server key requires a confirmed session and uses a fixed destination', async()=>{
   const https=require('node:https'),{PassThrough}=require('node:stream'),original=https.request;
-  const names=['SUPABASE_URL','SUPABASE_ANON_KEY','MODUCK_API_KEY','MODUCK_API_BASE_URL','MODUCK_ALLOWED_EMAILS','BYTEZ_API_KEY','BYTEZ_ALLOWED_EMAILS'],before=names.map(n=>process.env[n]);
-  Object.assign(process.env,{SUPABASE_URL:'https://example.supabase.co',SUPABASE_ANON_KEY:'public-key',MODUCK_API_KEY:'moduck-secret',MODUCK_API_BASE_URL:'https://api.moduck.ai',MODUCK_ALLOWED_EMAILS:'owner@example.com',BYTEZ_API_KEY:'bytez-secret',BYTEZ_ALLOWED_EMAILS:'owner@example.com'});
+  const names=['SUPABASE_URL','SUPABASE_ANON_KEY','BYTEZ_API_KEY','BYTEZ_ALLOWED_EMAILS'],before=names.map(n=>process.env[n]);
+  Object.assign(process.env,{SUPABASE_URL:'https://example.supabase.co',SUPABASE_ANON_KEY:'public-key',BYTEZ_API_KEY:'bytez-secret',BYTEZ_ALLOWED_EMAILS:'owner@example.com'});
   let requests=[],user={id:'a',email:'owner@example.com',email_confirmed_at:'now'};
   https.request=(options,second,third)=>{const verify=options instanceof URL,config=verify?second:options,cb=verify?third:second;requests.push({verify,options,config});const up=new PassThrough();up.on('finish',()=>{const r=new PassThrough();r.statusCode=200;r.headers={'content-type':'application/json'};cb(r);r.end(verify?JSON.stringify(user):'{"output":[]}')});return up;};
   try{await serverTest(async base=>{
-    for(const p of ['moduck','bytez']){
-      delete process.env[p.toUpperCase()+'_ALLOWED_EMAILS'];
-      let r=await fetch(base+'/api/'+p+'/models');assert.equal(r.status,401);
-      r=await fetch(base+'/api/'+p+'/models',{headers:{authorization:'Bearer session-secret'}});assert.equal(r.status,200);
-      const call=requests.at(-1);assert.equal(call.options.host,p==='moduck'?'api.moduck.ai':'api.bytez.com');assert.equal(call.options.path,p==='moduck'?'/v1/models':'/models/v2/list/models?task=chat');assert.equal(call.config.headers.authorization,p==='moduck'?'Bearer moduck-secret':'bytez-secret');
-      r=await fetch(base+'/api/'+p+'/chat/completions',{method:'POST',headers:{authorization:'Bearer session-secret'},body:'{}'});assert.equal(r.status,200);assert.equal(requests.at(-1).options.path,p==='moduck'?'/v1/chat/completions':'/models/v2/openai/v1/chat/completions');assert.equal(requests.at(-1).config.headers.authorization,'Bearer '+p+'-secret');
-      process.env[p.toUpperCase()+'_ALLOWED_EMAILS']='owner@example.com';user={id:'b',email:'other@example.com',email_confirmed_at:'now'};let count=requests.length;r=await fetch(base+'/api/'+p+'/models',{headers:{authorization:'Bearer session-secret'}});assert.equal(r.status,200);assert.equal(requests.length,count+2);user.email_confirmed_at=null;count=requests.length;r=await fetch(base+'/api/'+p+'/models',{headers:{authorization:'Bearer session-secret'}});assert.equal(r.status,403);assert.equal(requests.length,count+1);user={id:'a',email:'owner@example.com',email_confirmed_at:'now'};
-    }
-    process.env.MODUCK_API_BASE_URL='https://attacker.example';let count=requests.length;let r=await fetch(base+'/api/moduck/models',{headers:{authorization:'Bearer session-secret'}});assert.equal(r.status,503);assert.equal(requests.length,count);
-    const config=await (await fetch(base+'/api/config')).text();assert.doesNotMatch(config,/moduck-secret|bytez-secret|owner@example.com|session-secret/);
+    delete process.env.BYTEZ_ALLOWED_EMAILS;
+    let r=await fetch(base+'/api/bytez/models');assert.equal(r.status,401);
+    r=await fetch(base+'/api/bytez/models',{headers:{authorization:'Bearer session-secret'}});assert.equal(r.status,200);
+    const call=requests.at(-1);assert.equal(call.options.host,'api.bytez.com');assert.equal(call.options.path,'/models/v2/list/models?task=chat');assert.equal(call.config.headers.authorization,'bytez-secret');
+    r=await fetch(base+'/api/bytez/chat/completions',{method:'POST',headers:{authorization:'Bearer session-secret'},body:'{}'});assert.equal(r.status,200);assert.equal(requests.at(-1).options.path,'/models/v2/openai/v1/chat/completions');assert.equal(requests.at(-1).config.headers.authorization,'Bearer bytez-secret');
+    process.env.BYTEZ_ALLOWED_EMAILS='owner@example.com';user={id:'b',email:'other@example.com',email_confirmed_at:'now'};let count=requests.length;r=await fetch(base+'/api/bytez/models',{headers:{authorization:'Bearer session-secret'}});assert.equal(r.status,200);assert.equal(requests.length,count+2);user.email_confirmed_at=null;count=requests.length;r=await fetch(base+'/api/bytez/models',{headers:{authorization:'Bearer session-secret'}});assert.equal(r.status,403);assert.equal(requests.length,count+1);
+    r=await fetch(base+'/api/moduck/models',{headers:{authorization:'Bearer session-secret'}});assert.equal(r.status,404);
+    const config=await (await fetch(base+'/api/config')).text();assert.doesNotMatch(config,/moduck|bytez-secret|owner@example.com|session-secret/);
   });}finally{https.request=original;names.forEach((n,i)=>before[i]===undefined?delete process.env[n]:process.env[n]=before[i]);}
 });

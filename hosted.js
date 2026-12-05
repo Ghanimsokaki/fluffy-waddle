@@ -51,7 +51,7 @@ async function hosted(req,res) {
     const usage=await jsonRequest(new URL('/rest/v1/rpc/gemby_hosted_usage',base),{method:'POST',headers:{apikey:service,authorization:'Bearer '+service,'content-type':'application/json'}},body);
     if(usage.status!==200||typeof usage.data?.is_vip!=='boolean'||!Number.isInteger(usage.data?.daily_messages)||typeof usage.data?.allowed!=='boolean')throw new Error('Plan unavailable');
     if(req.method==='GET'){res.writeHead(200,{'content-type':'application/json','cache-control':'no-store'});return res.end(JSON.stringify(usage.data));}
-    if(!usage.data.allowed)return error(res,429,'Your 10 hosted messages are used for this 24-hour period.','hosted_limit');
+    if(!usage.data.allowed)return error(res,429,'Your hosted messages are used for this 24-hour period.','hosted_limit');
     // Reconstruct the request, discarding plugins, routing, tools, and client-supplied credentials.
     const payload=JSON.stringify({model:request.model,messages:request.messages.map(m=>({role:m.role,content:m.content})),stream:true,max_tokens:2048});
     const upstream=https.request('https://openrouter.ai/api/v1/chat/completions',{method:'POST',headers:{authorization:'Bearer '+key,'content-type':'application/json',accept:'text/event-stream'},timeout:60000},r=>{
@@ -62,4 +62,4 @@ async function hosted(req,res) {
     req.on('aborted',()=>upstream.destroy());res.on('close',()=>{if(!res.writableEnded)upstream.destroy()});upstream.end(payload);
   }catch{return error(res,502,'Could not verify hosted access or free model availability. Check server setup.');}
 }
-module.exports={hosted};
+module.exports={hosted,jsonRequest};

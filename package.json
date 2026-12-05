@@ -15,7 +15,8 @@
   },
   "dependencies": {
     "@heyputer/puter.js": "2.6.3",
-    "@supabase/supabase-js": "^2.119.0"
+    "@supabase/supabase-js": "^2.119.0",
+    "three": "^0.180.0"
   },
   "devDependencies": {
     "esbuild": "^0.28.2",
